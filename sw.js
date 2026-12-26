@@ -1,5 +1,15 @@
-const CACHE_NAME = 'vamos-es-v6';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'vamos-es-v7';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-512-maskable.png',
+  './apple-touch-icon.png',
+  './favicon-32.png',
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

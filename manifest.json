@@ -1,8 +1,9 @@
 {
+  "id": "./",
   "name": "¡Vamos! — Іспанський тренажер",
   "short_name": "¡Vamos!",
-  "description": "Тренажер іспанської мови A0–A2 (Іспанія) з фразами для переїзду, дієсловами, числівниками, часом, відповідями на слух і транскрипцією кожного слова.",
-  "start_url": "./index.html",
+  "description": "Тренажер іспанської мови A0–A2 (Іспанія) з фразами для переїзду, дієсловами, часами, числівниками, часом, відповідями на слух і транскрипцією кожного слова.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FBF9F5",
@@ -10,16 +11,28 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon.svg",
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "maskable"
+      "purpose": "any"
     }
   ]
 }
