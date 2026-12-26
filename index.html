@@ -129,6 +129,7 @@
           <button data-mode="build" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">🧱 Збірка UK→ES</button>
           <button data-mode="translate" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">🔄 Переклад ES→UK</button>
           <button data-mode="verbs" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">⚡ Дієслова</button>
+          <button data-mode="tenses" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">⏳ Часи</button>
           <button data-mode="adj" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">🎨 Кольори й прикметники</button>
           <button data-mode="topics" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">🔢 Числівники, час і слух</button>
         </div>
@@ -507,6 +508,126 @@
         </div>
       </div>
 
+      <!-- ========== PANEL 5: TENSES TRAINER (6 CORE SPAIN TENSES) ========== -->
+      <div id="panel-tenses" class="hidden bg-white rounded-3xl border border-sandDark shadow-sm p-5 sm:p-8 space-y-5">
+        <!-- Header: sub-modes + score -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 bg-sand/70 p-1 rounded-full overflow-x-auto no-scrollbar max-w-full">
+            <button data-tense-sub="switch" type="button" class="tense-sub-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">🔄 Перемкни час</button>
+            <button data-tense-sub="marker" type="button" class="tense-sub-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">🧭 За маркером</button>
+            <button data-tense-sub="forms" type="button" class="tense-sub-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">✍️ Форми</button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="tenseToggleCheatBtn" type="button" class="px-3 py-1 rounded-full border border-sandDark bg-white text-xs font-semibold text-tealBrand hover:border-tealBrand transition">📖 Шпаргалка</button>
+            <span id="tenseScoreBadge" class="px-2.5 py-0.5 rounded-full bg-sand text-ink text-xs font-medium">Правильно: 0 / 0</span>
+          </div>
+        </div>
+
+        <!-- Active tenses selector + beginner presets -->
+        <div class="bg-cream/60 border border-sandDark rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-ink">Які часи тренуємо:</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button data-tense-preset="start" type="button" class="tense-preset-btn px-2.5 py-1 rounded-full border border-sandDark bg-white text-ink hover:border-tealBrand font-medium transition">🌱 Старт (3)</button>
+              <button data-tense-preset="spain5" type="button" class="tense-preset-btn px-2.5 py-1 rounded-full border border-sandDark bg-white text-ink hover:border-tealBrand font-medium transition">🇪🇸 База Іспанії (5)</button>
+              <button data-tense-preset="all6" type="button" class="tense-preset-btn px-2.5 py-1 rounded-full border border-sandDark bg-white text-ink hover:border-tealBrand font-medium transition">🎓 Усі 6</button>
+            </div>
+          </div>
+          <div id="tensePillsBar" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-sandDark/50 text-xs">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="tenseInputModeBtn" type="button" class="px-2.5 py-1 rounded-full border border-sandDark bg-white text-ink hover:border-tealBrand font-medium transition">Відповідь: вибір</button>
+              <button id="tenseFormulaToggleBtn" type="button" class="px-2.5 py-1 rounded-full border border-tealBrand/40 bg-tealSoft text-tealBrand font-medium transition">Формула: увімк</button>
+            </div>
+            <span id="tenseActiveHint" class="text-[11px] text-muted">Натисни на час, щоб увімкнути або вимкнути</span>
+          </div>
+        </div>
+
+        <!-- Collapsible live cheat-sheet for current verb across all 6 tenses -->
+        <div id="tenseCheatSheet" class="hidden rounded-2xl border border-tealBrand/30 bg-[#F4FAFA] p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-bold text-ink" id="tenseCheatTitle">Порівняння часів</div>
+            <button id="tenseCheatCloseBtn" type="button" class="text-xs font-semibold text-muted hover:text-ink">Сховати ✕</button>
+          </div>
+          <div id="tenseCheatGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Main exercise card -->
+        <div class="bg-cream/80 border border-sandDark rounded-2xl p-4 sm:p-6 space-y-4">
+          <!-- Sub-mode 1: Switch Tense -->
+          <div id="tenseSwitchPrompt" class="space-y-4">
+            <div class="bg-white border border-sandDark rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div class="min-w-0 space-y-0.5">
+                <div class="text-[11px] uppercase tracking-wider font-semibold text-muted">Базова фраза · Теперішній час (Presente)</div>
+                <div id="tsBaseEs" class="text-lg sm:text-2xl font-extrabold text-ink break-words">Yo hablo español.</div>
+                <div id="tsBasePh" class="text-xs font-mono text-tealBrand/85">[йо а́бло еспаньо́ль]</div>
+                <div id="tsBaseUk" class="text-sm text-muted">Я говорю іспанською.</div>
+              </div>
+              <button id="tsSpeakBaseBtn" type="button" class="w-10 h-10 shrink-0 rounded-full bg-tealSoft text-tealBrand hover:bg-tealBrand hover:text-white flex items-center justify-center transition" title="Озвучити базову фразу">🔊</button>
+            </div>
+
+            <div class="flex flex-col items-center text-center space-y-2">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-tealBrand text-white text-xs sm:text-sm font-bold shadow-sm">
+                <span>↓ Перемкни на:</span>
+                <span id="tsTargetBadge">Прямо зараз (Estar + Gerundio)</span>
+              </div>
+              <div id="tsTargetUk" class="text-base sm:text-xl font-bold text-ink">Прямо зараз я говорю іспанською.</div>
+              <div id="tsFormulaPill" class="px-3 py-1 rounded-xl bg-white border border-tealBrand/25 text-xs text-tealBrand font-medium">Формула: estar + -ando / -iendo</div>
+            </div>
+          </div>
+
+          <!-- Sub-mode 2: By Marker -->
+          <div id="tenseMarkerPrompt" class="hidden text-center space-y-3">
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+              <span class="px-3 py-1 rounded-full bg-tealSoft text-tealBrand text-xs font-semibold">Обери правильний час за маркером</span>
+              <span id="tmVerbBadge" class="px-3 py-1 rounded-full bg-white border border-sandDark text-xs font-semibold text-ink">hablar — говорити</span>
+            </div>
+            <div id="tmSentenceEs" class="text-xl sm:text-3xl font-extrabold text-ink leading-snug">Ayer yo _____ español.</div>
+            <div id="tmSentenceUk" class="text-sm sm:text-base font-medium text-muted">Вчора я поговорив іспанською.</div>
+            <div id="tmFormulaPill" class="inline-block px-3 py-1 rounded-xl bg-white border border-tealBrand/25 text-xs text-tealBrand font-medium"></div>
+          </div>
+
+          <!-- Sub-mode 3: Verb Forms -->
+          <div id="tenseFormsPrompt" class="hidden text-center space-y-3">
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+              <span id="tfTenseBadge" class="px-3 py-1 rounded-full bg-tealBrand text-white text-xs font-bold">Pretérito Perfecto</span>
+              <span id="tfLevelBadge" class="px-2.5 py-0.5 rounded-full bg-sand text-muted text-xs font-semibold">A1+</span>
+            </div>
+            <div class="flex items-center justify-center gap-2">
+              <div id="tfVerbInf" class="text-3xl sm:text-4xl font-extrabold text-ink">hablar</div>
+              <button id="tfSpeakInfBtn" type="button" class="w-9 h-9 rounded-full bg-tealSoft text-tealBrand hover:bg-tealBrand hover:text-white flex items-center justify-center transition" title="Озвучити інфінітив">🔊</button>
+            </div>
+            <div id="tfVerbMeta" class="text-xs font-mono text-tealBrand/85">[абла́р] · говорити</div>
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-sandDark">
+              <span class="text-xs text-muted uppercase tracking-wider">Особа:</span>
+              <span id="tfPronounEs" class="text-base sm:text-lg font-extrabold text-tealBrand">nosotros</span>
+              <span id="tfPronounUk" class="text-xs sm:text-sm text-muted">(ми)</span>
+            </div>
+            <div id="tfFormulaPill" class="block mx-auto w-fit px-3 py-1 rounded-xl bg-white border border-tealBrand/25 text-xs text-tealBrand font-medium"></div>
+          </div>
+        </div>
+
+        <!-- Answer area: Multiple Choice -->
+        <div id="tenseOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- Answer area: Typing -->
+        <div id="tenseTypeWrap" class="hidden max-w-xl mx-auto space-y-2.5">
+          <div id="tenseTypePrefixHint" class="text-center text-sm text-muted"></div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="tenseTypeInput" type="text" autocomplete="off" spellcheck="false" placeholder="Введіть форму дієслова..." class="min-w-0 flex-1 px-4 py-3 rounded-2xl border-2 border-sandDark bg-cream text-base font-semibold focus:outline-none focus:border-tealBrand" />
+            <button id="tenseTypeCheckBtn" type="button" class="shrink-0 px-5 py-3 rounded-2xl bg-tealBrand text-white font-semibold text-sm hover:bg-tealHover transition">Перевірити</button>
+          </div>
+          <div data-accent-target="tenseTypeInput" class="flex flex-wrap justify-center gap-1.5"></div>
+        </div>
+
+        <!-- Feedback box -->
+        <div id="tenseFeedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border text-sm space-y-3"></div>
+
+        <div class="flex justify-center sm:justify-end">
+          <button id="tenseNextBtn" type="button" class="hidden px-6 py-2.5 rounded-full bg-tealBrand text-white font-semibold text-sm hover:bg-tealHover transition shadow-sm">Далі →</button>
+        </div>
+      </div>
+
       <!-- Daily goal mini bar -->
       <div class="bg-white rounded-2xl border border-sandDark px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
@@ -767,11 +888,15 @@
     const defaultState = {
       classMode: false,
       activeTab: 'trainer',
-      trainerMode: 'build', // build | translate | verbs | adj | topics
+      trainerMode: 'build', // build | translate | verbs | tenses | adj | topics
       inputStyle: 'chips', // chips | type
       verbSub: 'conj', // conj | type | match
+      tenseSub: 'switch', // switch | marker | forms
+      tenseInput: 'choice', // choice | type
+      tenseShowFormula: true,
+      enabledTenses: ['presente', 'gerundio', 'futuro'],
       adjSub: 'colors', // colors | agree | antonyms
-      topicSub: 'numbers', // numbers | time
+      topicSub: 'numbers', // numbers | time | listen
       selectedLevel: 'A0',
       roundLength: 10,
       showWordHints: false,
@@ -807,6 +932,13 @@
       if (!st.mistakes || typeof st.mistakes !== 'object' || Array.isArray(st.mistakes)) st.mistakes = {};
       if (!st.srs || typeof st.srs !== 'object' || Array.isArray(st.srs)) st.srs = {};
       if (!['numbers', 'time', 'listen'].includes(st.topicSub)) st.topicSub = 'numbers';
+      if (!['switch', 'marker', 'forms'].includes(st.tenseSub)) st.tenseSub = 'switch';
+      if (!['choice', 'type'].includes(st.tenseInput)) st.tenseInput = 'choice';
+      if (typeof st.tenseShowFormula !== 'boolean') st.tenseShowFormula = true;
+      const validTenses = ['presente', 'gerundio', 'futuro', 'perfecto', 'indefinido', 'imperfecto'];
+      if (!Array.isArray(st.enabledTenses)) st.enabledTenses = ['presente', 'gerundio', 'futuro'];
+      st.enabledTenses = st.enabledTenses.filter(t => validTenses.includes(t));
+      if (!st.enabledTenses.length) st.enabledTenses = ['presente', 'gerundio', 'futuro'];
       return st;
     }
 
@@ -3455,6 +3587,675 @@
       document.getElementById('listenNextBtn').classList.remove('hidden');
     }
 
+    // ==================== 14b. TENSES TRAINER (6 CORE SPAIN TENSES) ====================
+    const TENSES_META = [
+      {
+        id: 'presente', short: 'Теперішній', esName: 'Presente', level: 'A0',
+        markerEs: 'Todos los días', markerUk: 'Щодня',
+        formula: '-ar: -o/-as/-a/-amos/-áis/-an · -er/-ir: -o/-es/-e...',
+        when: 'Факти, звички й регулярні дії (щодня, зазвичай, завжди).',
+        markersList: 'todos los días, siempre, normalmente, a veces',
+      },
+      {
+        id: 'gerundio', short: 'Прямо зараз', esName: 'Estar + Gerundio', level: 'A1',
+        markerEs: 'Ahora mismo', markerUk: 'Прямо зараз',
+        formula: 'estoy / estás / está / estamos / estáis / están + -ando / -iendo',
+        when: 'Дія відбувається саме в цю секунду (процес прямо зараз).',
+        markersList: 'ahora, ahora mismo, en este momento',
+      },
+      {
+        id: 'futuro', short: 'Майбутнє', esName: 'Ir a + інфінітив', level: 'A1',
+        markerEs: 'Mañana', markerUk: 'Завтра',
+        formula: 'voy / vas / va / vamos / vais / van + a + інфінітив',
+        when: 'Плани й найближче майбутнє (в Іспанії 80% майбутнього кажуть саме так).',
+        markersList: 'mañana, luego, esta noche, el próximo mes',
+      },
+      {
+        id: 'perfecto', short: 'Сьогодні (минуле)', esName: 'Pretérito Perfecto', level: 'A1+',
+        markerEs: 'Hoy', markerUk: 'Сьогодні',
+        formula: 'he / has / ha / hemos / habéis / han + -ado / -ido',
+        when: 'Недавнє минуле в Іспанії: період ще не закінчився (сьогодні, вже, цього тижня).',
+        markersList: 'hoy, ya, todavía no, esta semana, este mes',
+      },
+      {
+        id: 'indefinido', short: 'Вчора (минуле)', esName: 'Pretérito Indefinido', level: 'A2',
+        markerEs: 'Ayer', markerUk: 'Вчора',
+        formula: '-ar: -é/-aste/-ó/-amos/-asteis/-aron · -er/-ir: -í/-iste/-ió...',
+        when: 'Завершена подія у закритому минулому (вчора, минулого тижня, у 2023).',
+        markersList: 'ayer, anoche, la semana pasada, el año pasado',
+      },
+      {
+        id: 'imperfecto', short: 'Раніше (звичка)', esName: 'Pretérito Imperfecto', level: 'A2',
+        markerEs: 'Antes', markerUk: 'Раніше',
+        formula: '-ar: -aba/-abas/-aba/-ábamos/-abais/-aban · -er/-ir: -ía/-ías...',
+        when: 'Регулярні звички в минулому («раніше часто робив») та фоновий опис.',
+        markersList: 'antes, de niño, siempre (у минулому), todos los veranos',
+      },
+    ];
+    const TENSES_BY_ID = Object.fromEntries(TENSES_META.map(t => [t.id, t]));
+    const TENSE_AUX_ESTAR = { yo: 'estoy', tu: 'estás', el: 'está', nos: 'estamos', vos: 'estáis', ellos: 'están' };
+    const TENSE_AUX_IR = { yo: 'voy', tu: 'vas', el: 'va', nos: 'vamos', vos: 'vais', ellos: 'van' };
+    const TENSE_AUX_HABER = { yo: 'he', tu: 'has', el: 'ha', nos: 'hemos', vos: 'habéis', ellos: 'han' };
+    const TENSE_PERSON_LABELS = {
+      yo: { es: 'yo', uk: 'я' },
+      tu: { es: 'tú', uk: 'ти' },
+      el: { es: 'él / ella / usted', uk: 'він / вона / Ви' },
+      nos: { es: 'nosotros/as', uk: 'ми' },
+      vos: { es: 'vosotros/as', uk: 'ви (Ісп.)' },
+      ellos: { es: 'ellos / ellas / ustedes', uk: 'вони / Ви (мн.)' },
+    };
+    const TENSE_SUBJECTS = [
+      { key: 'yo', es: 'yo', esCap: 'Yo', uk: 'я', ukCap: 'Я', g: 'm', ukGo: 'збираюся' },
+      { key: 'tu', es: 'tú', esCap: 'Tú', uk: 'ти', ukCap: 'Ти', g: 'm', ukGo: 'збираєшся' },
+      { key: 'el', es: 'él', esCap: 'Él', uk: 'він', ukCap: 'Він', g: 'm', ukGo: 'збирається' },
+      { key: 'el', es: 'ella', esCap: 'Ella', uk: 'вона', ukCap: 'Вона', g: 'f', ukGo: 'збирається' },
+      { key: 'nos', es: 'nosotros', esCap: 'Nosotros', uk: 'ми', ukCap: 'Ми', g: 'pl', ukGo: 'збираємося' },
+      { key: 'vos', es: 'vosotros', esCap: 'Vosotros', uk: 'ви', ukCap: 'Ви', g: 'pl', ukGo: 'збираєтеся' },
+      { key: 'ellos', es: 'ellos', esCap: 'Ellos', uk: 'вони', ukCap: 'Вони', g: 'pl', ukGo: 'збираються' },
+    ];
+
+    const TENSE_VERBS = [
+      {
+        inf: 'hablar', ukInf: 'говорити', ukInfFut: 'поговорити', objEs: 'español', objUk: 'іспанською',
+        ukPres: { yo: 'говорю', tu: 'говориш', el: 'говорить', nos: 'говоримо', vos: 'говорите', ellos: 'говорять' },
+        ukPerf: { m: 'поговорив', f: 'поговорила', pl: 'поговорили' },
+        ukImpf: { m: 'говорив', f: 'говорила', pl: 'говорили' },
+      },
+      {
+        inf: 'trabajar', ukInf: 'працювати', ukInfFut: 'працювати', objEs: 'en la oficina', objUk: 'в офісі',
+        ukPres: { yo: 'працюю', tu: 'працюєш', el: 'працює', nos: 'працюємо', vos: 'працюєте', ellos: 'працюють' },
+        ukPerf: { m: 'попрацював', f: 'попрацювала', pl: 'попрацювали' },
+        ukImpf: { m: 'працював', f: 'працювала', pl: 'працювали' },
+      },
+      {
+        inf: 'estudiar', ukInf: 'вчити', ukInfFut: 'вчити', objEs: 'español', objUk: 'іспанську',
+        ukPres: { yo: 'вчу', tu: 'вчиш', el: 'вчить', nos: 'вчимо', vos: 'вчите', ellos: 'вчать' },
+        ukPerf: { m: 'повчив', f: 'повчила', pl: 'повчили' },
+        ukImpf: { m: 'вчив', f: 'вчила', pl: 'вчили' },
+      },
+      {
+        inf: 'comprar', ukInf: 'купувати', ukInfFut: 'купити', objEs: 'pan fresco', objUk: 'свіжий хліб',
+        ukPres: { yo: 'купую', tu: 'купуєш', el: 'купує', nos: 'купуємо', vos: 'купуєте', ellos: 'купують' },
+        ukPerf: { m: 'купив', f: 'купила', pl: 'купили' },
+        ukImpf: { m: 'купував', f: 'купувала', pl: 'купували' },
+      },
+      {
+        inf: 'cocinar', ukInf: 'готувати', ukInfFut: 'приготувати', objEs: 'pasta', objUk: 'пасту',
+        ukPres: { yo: 'готую', tu: 'готуєш', el: 'готує', nos: 'готуємо', vos: 'готуєте', ellos: 'готують' },
+        ukPerf: { m: 'приготував', f: 'приготувала', pl: 'приготували' },
+        ukImpf: { m: 'готував', f: 'готувала', pl: 'готували' },
+      },
+      {
+        inf: 'escuchar', ukInf: 'слухати', ukInfFut: 'послухати', objEs: 'música', objUk: 'музику',
+        ukPres: { yo: 'слухаю', tu: 'слухаєш', el: 'слухає', nos: 'слухаємо', vos: 'слухаєте', ellos: 'слухають' },
+        ukPerf: { m: 'послухав', f: 'послухала', pl: 'послухали' },
+        ukImpf: { m: 'слухав', f: 'слухала', pl: 'слухали' },
+      },
+      {
+        inf: 'viajar', ukInf: 'подорожувати', ukInfFut: 'подорожувати', objEs: 'por España', objUk: 'Іспанією',
+        ukPres: { yo: 'подорожую', tu: 'подорожуєш', el: 'подорожує', nos: 'подорожуємо', vos: 'подорожуєте', ellos: 'подорожують' },
+        ukPerf: { m: 'поподорожував', f: 'поподорожувала', pl: 'поподорожували' },
+        ukImpf: { m: 'подорожував', f: 'подорожувала', pl: 'подорожували' },
+      },
+      {
+        inf: 'llamar', ukInf: 'телефонувати', ukInfFut: 'зателефонувати', objEs: 'a un amigo', objUk: 'другові',
+        ukPres: { yo: 'телефоную', tu: 'телефонуєш', el: 'телефонує', nos: 'телефонуємо', vos: 'телефонуєте', ellos: 'телефонують' },
+        ukPerf: { m: 'зателефонував', f: 'зателефонувала', pl: 'зателефонували' },
+        ukImpf: { m: 'телефонував', f: 'телефонувала', pl: 'телефонували' },
+      },
+      {
+        inf: 'tomar', ukInf: 'пити', ukInfFut: 'випити', objEs: 'un café', objUk: 'каву',
+        ukPres: { yo: 'п’ю', tu: 'п’єш', el: 'п’є', nos: 'п’ємо', vos: 'п’єте', ellos: 'п’ють' },
+        ukPerf: { m: 'випив', f: 'випила', pl: 'випили' },
+        ukImpf: { m: 'пив', f: 'пила', pl: 'пили' },
+      },
+      {
+        inf: 'pagar', ukInf: 'платити', ukInfFut: 'заплатити', objEs: 'con tarjeta', objUk: 'карткою',
+        indef: { yo: 'pagué', tu: 'pagaste', el: 'pagó', nos: 'pagamos', vos: 'pagasteis', ellos: 'pagaron' },
+        ukPres: { yo: 'плачу', tu: 'платиш', el: 'платить', nos: 'платимо', vos: 'платите', ellos: 'платять' },
+        ukPerf: { m: 'заплатив', f: 'заплатила', pl: 'заплатили' },
+        ukImpf: { m: 'платив', f: 'платила', pl: 'платили' },
+        note: 'В Indefinido для yo: g → gu перед e (pagué), щоб зберегти звук [г].',
+      },
+      {
+        inf: 'buscar', ukInf: 'шукати', ukInfFut: 'пошукати', objEs: 'un piso', objUk: 'квартиру',
+        indef: { yo: 'busqué', tu: 'buscaste', el: 'buscó', nos: 'buscamos', vos: 'buscasteis', ellos: 'buscaron' },
+        ukPres: { yo: 'шукаю', tu: 'шукаєш', el: 'шукає', nos: 'шукаємо', vos: 'шукаєте', ellos: 'шукають' },
+        ukPerf: { m: 'пошукав', f: 'пошукала', pl: 'пошукали' },
+        ukImpf: { m: 'шукав', f: 'шукала', pl: 'шукали' },
+        note: 'В Indefinido для yo: c → qu перед e (busqué), щоб зберегти звук [к].',
+      },
+      {
+        inf: 'comer', ukInf: 'їсти', ukInfFut: 'поїсти', objEs: 'paella', objUk: 'паелью',
+        ukPres: { yo: 'їм', tu: 'їси', el: 'їсть', nos: 'їмо', vos: 'їсте', ellos: 'їдять' },
+        ukPerf: { m: 'поїв', f: 'поїла', pl: 'поїли' },
+        ukImpf: { m: 'їв', f: 'їла', pl: 'їли' },
+      },
+      {
+        inf: 'beber', ukInf: 'пити', ukInfFut: 'випити', objEs: 'agua fría', objUk: 'холодну воду',
+        ukPres: { yo: 'п’ю', tu: 'п’єш', el: 'п’є', nos: 'п’ємо', vos: 'п’єте', ellos: 'п’ють' },
+        ukPerf: { m: 'випив', f: 'випила', pl: 'випили' },
+        ukImpf: { m: 'пив', f: 'пила', pl: 'пили' },
+      },
+      {
+        inf: 'leer', ukInf: 'читати', ukInfFut: 'почитати', objEs: 'un libro', objUk: 'книжку',
+        ger: 'leyendo', part: 'leído',
+        indef: { yo: 'leí', tu: 'leíste', el: 'leyó', nos: 'leímos', vos: 'leísteis', ellos: 'leyeron' },
+        ukPres: { yo: 'читаю', tu: 'читаєш', el: 'читає', nos: 'читаємо', vos: 'читаєте', ellos: 'читають' },
+        ukPerf: { m: 'прочитав', f: 'прочитала', pl: 'прочитали' },
+        ukImpf: { m: 'читав', f: 'читала', pl: 'читали' },
+        note: 'Герундій leyendo та Indefinido leyó/leyeron змінюють i → y між голосними.',
+      },
+      {
+        inf: 'aprender', ukInf: 'вчити', ukInfFut: 'вивчити', objEs: 'palabras nuevas', objUk: 'нові слова',
+        ukPres: { yo: 'вчу', tu: 'вчиш', el: 'вчить', nos: 'вчимо', vos: 'вчите', ellos: 'вчать' },
+        ukPerf: { m: 'вивчив', f: 'вивчила', pl: 'вивчили' },
+        ukImpf: { m: 'вчив', f: 'вчила', pl: 'вчили' },
+      },
+      {
+        inf: 'vivir', ukInf: 'жити', ukInfFut: 'жити', objEs: 'en Madrid', objUk: 'у Мадриді',
+        ukPres: { yo: 'живу', tu: 'живеш', el: 'живе', nos: 'живемо', vos: 'живете', ellos: 'живуть' },
+        ukPerf: { m: 'пожив', f: 'пожила', pl: 'пожили' },
+        ukImpf: { m: 'жив', f: 'жила', pl: 'жили' },
+      },
+      {
+        inf: 'escribir', ukInf: 'писати', ukInfFut: 'написати', objEs: 'un mensaje', objUk: 'повідомлення',
+        part: 'escrito',
+        ukPres: { yo: 'пишу', tu: 'пишеш', el: 'пише', nos: 'пишемо', vos: 'пишете', ellos: 'пишуть' },
+        ukPerf: { m: 'написав', f: 'написала', pl: 'написали' },
+        ukImpf: { m: 'писав', f: 'писала', pl: 'писали' },
+        note: 'Неправильний дієприкметник у Perfecto: escrito (he escrito).',
+      },
+      {
+        inf: 'abrir', ukInf: 'відчиняти', ukInfFut: 'відчинити', objEs: 'la ventana', objUk: 'вікно',
+        part: 'abierto',
+        ukPres: { yo: 'відчиняю', tu: 'відчиняєш', el: 'відчиняє', nos: 'відчиняємо', vos: 'відчиняєте', ellos: 'відчиняють' },
+        ukPerf: { m: 'відчинив', f: 'відчинила', pl: 'відчинили' },
+        ukImpf: { m: 'відчиняв', f: 'відчиняла', pl: 'відчиняли' },
+        note: 'Неправильний дієприкметник у Perfecto: abierto (he abierto).',
+      },
+      {
+        inf: 'ir', ukInf: 'йти', ukInfFut: 'піти', objEs: 'al supermercado', objUk: 'у супермаркет',
+        pres: { yo: 'voy', tu: 'vas', el: 'va', nos: 'vamos', vos: 'vais', ellos: 'van' },
+        ger: 'yendo', part: 'ido',
+        indef: { yo: 'fui', tu: 'fuiste', el: 'fue', nos: 'fuimos', vos: 'fuisteis', ellos: 'fueron' },
+        impf: { yo: 'iba', tu: 'ibas', el: 'iba', nos: 'íbamos', vos: 'ibais', ellos: 'iban' },
+        ukPres: { yo: 'йду', tu: 'йдеш', el: 'йде', nos: 'йдемо', vos: 'йдете', ellos: 'йдуть' },
+        ukPerf: { m: 'пішов', f: 'пішла', pl: 'пішли' },
+        ukImpf: { m: 'ходив', f: 'ходила', pl: 'ходили' },
+        note: 'Неправильне дієслово: voy (Presente), yendo (Gerundio), fui (Indefinido), iba (Imperfecto).',
+      },
+      {
+        inf: 'hacer', ukInf: 'робити', ukInfFut: 'зробити', objEs: 'la compra', objUk: 'покупки',
+        pres: { yo: 'hago', tu: 'haces', el: 'hace', nos: 'hacemos', vos: 'hacéis', ellos: 'hacen' },
+        part: 'hecho',
+        indef: { yo: 'hice', tu: 'hiciste', el: 'hizo', nos: 'hicimos', vos: 'hicisteis', ellos: 'hicieron' },
+        ukPres: { yo: 'роблю', tu: 'робиш', el: 'робить', nos: 'робимо', vos: 'робите', ellos: 'роблять' },
+        ukPerf: { m: 'зробив', f: 'зробила', pl: 'зробили' },
+        ukImpf: { m: 'робив', f: 'робила', pl: 'робили' },
+        note: 'Запам’ятай: hago (yo), hecho (Perfecto), hice / hizo (Indefinido).',
+      },
+      {
+        inf: 'tener', ukInf: 'мати', ukInfFut: 'мати', objEs: 'una reunión', objUk: 'зустріч',
+        pres: { yo: 'tengo', tu: 'tienes', el: 'tiene', nos: 'tenemos', vos: 'tenéis', ellos: 'tienen' },
+        indef: { yo: 'tuve', tu: 'tuviste', el: 'tuvo', nos: 'tuvimos', vos: 'tuvisteis', ellos: 'tuvieron' },
+        skipTenses: ['gerundio'],
+        ukPres: { yo: 'маю', tu: 'маєш', el: 'має', nos: 'маємо', vos: 'маєте', ellos: 'мають' },
+        ukPerf: { m: 'мав', f: 'мала', pl: 'мали' },
+        ukImpf: { m: 'мав', f: 'мала', pl: 'мали' },
+        note: 'В Indefinido основа змінюється на tuv- (tuve, tuviste, tuvo...).',
+      },
+      {
+        inf: 'ver', ukInf: 'дивитися', ukInfFut: 'подивитися', objEs: 'una película', objUk: 'фільм',
+        pres: { yo: 'veo', tu: 'ves', el: 've', nos: 'vemos', vos: 'veis', ellos: 'ven' },
+        part: 'visto',
+        indef: { yo: 'vi', tu: 'viste', el: 'vio', nos: 'vimos', vos: 'visteis', ellos: 'vieron' },
+        impf: { yo: 'veía', tu: 'veías', el: 'veía', nos: 'veíamos', vos: 'veíais', ellos: 'veían' },
+        ukPres: { yo: 'дивлюся', tu: 'дивишся', el: 'дивиться', nos: 'дивимося', vos: 'дивитеся', ellos: 'дивляться' },
+        ukPerf: { m: 'подивився', f: 'подивилася', pl: 'подивилися' },
+        ukImpf: { m: 'дивився', f: 'дивилася', pl: 'дивилися' },
+        note: 'Неправильне: veo, visto (Perfecto), vi/vio (Indefinido), veía (Imperfecto).',
+      },
+      {
+        inf: 'salir', ukInf: 'виходити', ukInfFut: 'вийти', objEs: 'de casa', objUk: 'з дому',
+        pres: { yo: 'salgo', tu: 'sales', el: 'sale', nos: 'salimos', vos: 'salís', ellos: 'salen' },
+        ukPres: { yo: 'виходжу', tu: 'виходиш', el: 'виходить', nos: 'виходимо', vos: 'виходите', ellos: 'виходять' },
+        ukPerf: { m: 'вийшов', f: 'вийшла', pl: 'вийшли' },
+        ukImpf: { m: 'виходив', f: 'виходила', pl: 'виходили' },
+        note: 'У Presente для yo — salgo; у минулих часах відмінюється правильно.',
+      },
+      {
+        inf: 'dormir', ukInf: 'спати', ukInfFut: 'поспати', objEs: 'ocho horas', objUk: 'вісім годин',
+        pres: { yo: 'duermo', tu: 'duermes', el: 'duerme', nos: 'dormimos', vos: 'dormís', ellos: 'duermen' },
+        ger: 'durmiendo',
+        indef: { yo: 'dormí', tu: 'dormiste', el: 'durmió', nos: 'dormimos', vos: 'dormisteis', ellos: 'durmieron' },
+        ukPres: { yo: 'сплю', tu: 'спиш', el: 'спить', nos: 'спимо', vos: 'спите', ellos: 'сплять' },
+        ukPerf: { m: 'поспав', f: 'поспала', pl: 'поспали' },
+        ukImpf: { m: 'спав', f: 'спала', pl: 'спали' },
+        note: 'Чергування: duermo (Presente), durmiendo (Gerundio), durmió/durmieron (Indefinido).',
+      },
+      {
+        inf: 'volver', ukInf: 'повертатися', ukInfFut: 'повернутися', objEs: 'a casa', objUk: 'додому',
+        pres: { yo: 'vuelvo', tu: 'vuelves', el: 'vuelve', nos: 'volvemos', vos: 'volvéis', ellos: 'vuelven' },
+        part: 'vuelto',
+        ukPres: { yo: 'повертаюся', tu: 'повертаєшся', el: 'повертається', nos: 'повертаємося', vos: 'повертаєтеся', ellos: 'повертаються' },
+        ukPerf: { m: 'повернувся', f: 'повернулася', pl: 'повернулися' },
+        ukImpf: { m: 'повертався', f: 'поверталася', pl: 'поверталися' },
+        note: 'Неправильний дієприкметник: vuelto (he vuelto).',
+      },
+      {
+        inf: 'decir', ukInf: 'казати', ukInfFut: 'сказати', objEs: 'la verdad', objUk: 'правду',
+        pres: { yo: 'digo', tu: 'dices', el: 'dice', nos: 'decimos', vos: 'decís', ellos: 'dicen' },
+        ger: 'diciendo', part: 'dicho',
+        indef: { yo: 'dije', tu: 'dijiste', el: 'dijo', nos: 'dijimos', vos: 'dijisteis', ellos: 'dijeron' },
+        ukPres: { yo: 'кажу', tu: 'кажеш', el: 'каже', nos: 'кажемо', vos: 'кажете', ellos: 'кажуть' },
+        ukPerf: { m: 'сказав', f: 'сказала', pl: 'сказали' },
+        ukImpf: { m: 'казав', f: 'казала', pl: 'казали' },
+        note: 'Важливі форми: digo, diciendo, dicho (Perfecto), dije/dijo/dijeron (Indefinido).',
+      },
+    ];
+
+    function conjugateVerbTense(v, tenseId, personKey) {
+      const stem = v.inf.slice(0, -2);
+      const end = v.inf.slice(-2);
+      if (tenseId === 'presente') {
+        if (v.pres && v.pres[personKey]) return v.pres[personKey];
+        const map = end === 'ar'
+          ? { yo: 'o', tu: 'as', el: 'a', nos: 'amos', vos: 'áis', ellos: 'an' }
+          : end === 'er'
+            ? { yo: 'o', tu: 'es', el: 'e', nos: 'emos', vos: 'éis', ellos: 'en' }
+            : { yo: 'o', tu: 'es', el: 'e', nos: 'imos', vos: 'ís', ellos: 'en' };
+        return stem + map[personKey];
+      }
+      if (tenseId === 'gerundio') {
+        const ger = v.ger || (stem + (end === 'ar' ? 'ando' : 'iendo'));
+        return `${TENSE_AUX_ESTAR[personKey]} ${ger}`;
+      }
+      if (tenseId === 'futuro') {
+        return `${TENSE_AUX_IR[personKey]} a ${v.inf}`;
+      }
+      if (tenseId === 'perfecto') {
+        const part = v.part || (stem + (end === 'ar' ? 'ado' : 'ido'));
+        return `${TENSE_AUX_HABER[personKey]} ${part}`;
+      }
+      if (tenseId === 'indefinido') {
+        if (v.indef && v.indef[personKey]) return v.indef[personKey];
+        const map = end === 'ar'
+          ? { yo: 'é', tu: 'aste', el: 'ó', nos: 'amos', vos: 'asteis', ellos: 'aron' }
+          : { yo: 'í', tu: 'iste', el: 'ió', nos: 'imos', vos: 'isteis', ellos: 'ieron' };
+        return stem + map[personKey];
+      }
+      if (tenseId === 'imperfecto') {
+        if (v.impf && v.impf[personKey]) return v.impf[personKey];
+        const map = end === 'ar'
+          ? { yo: 'aba', tu: 'abas', el: 'aba', nos: 'ábamos', vos: 'abais', ellos: 'aban' }
+          : { yo: 'ía', tu: 'ías', el: 'ía', nos: 'íamos', vos: 'íais', ellos: 'ían' };
+        return stem + map[personKey];
+      }
+      return v.inf;
+    }
+
+    function buildTenseSentence(v, tenseId, sub) {
+      const meta = TENSES_BY_ID[tenseId];
+      const form = conjugateVerbTense(v, tenseId, sub.key);
+      const esFull = `${meta.markerEs} ${sub.es} ${form} ${v.objEs}.`;
+      const esNoMarker = `${sub.esCap} ${form} ${v.objEs}.`;
+      let ukFull = '';
+      if (tenseId === 'presente') ukFull = `Щодня ${sub.uk} ${v.ukPres[sub.key]} ${v.objUk}.`;
+      else if (tenseId === 'gerundio') ukFull = `Прямо зараз ${sub.uk} ${v.ukPres[sub.key]} ${v.objUk}.`;
+      else if (tenseId === 'futuro') ukFull = `Завтра ${sub.uk} ${sub.ukGo} ${v.ukInfFut || v.ukInf} ${v.objUk}.`;
+      else if (tenseId === 'perfecto') ukFull = `Сьогодні ${sub.uk} вже ${v.ukPerf[sub.g]} ${v.objUk}.`;
+      else if (tenseId === 'indefinido') ukFull = `Вчора ${sub.uk} ${v.ukPerf[sub.g]} ${v.objUk}.`;
+      else if (tenseId === 'imperfecto') ukFull = `Раніше ${sub.uk} часто ${v.ukImpf[sub.g]} ${v.objUk}.`;
+      const ukBase = `${sub.ukCap} ${v.ukPres[sub.key]} ${v.objUk}.`;
+      return { form, esFull, esNoMarker, ukFull, ukBase, markerEs: meta.markerEs };
+    }
+
+    let tenseState = {
+      solved: 0, total: 0, answered: false,
+      verb: null, sub: null, targetTense: 'gerundio',
+      answerForm: '', answerFull: '', baseEs: '',
+      cheatOpen: false,
+    };
+
+    function getActiveTensesForSub(subMode) {
+      let active = state.enabledTenses.filter(id => TENSES_BY_ID[id]);
+      if (subMode === 'switch') {
+        const nonPres = active.filter(id => id !== 'presente');
+        if (!nonPres.length) return ['gerundio', 'futuro'];
+        return nonPres;
+      }
+      if (subMode === 'marker') {
+        if (active.length < 2) return ['presente', 'gerundio', 'futuro'];
+        return active;
+      }
+      return active.length ? active : ['presente', 'gerundio', 'futuro'];
+    }
+
+    function renderTensePills() {
+      const bar = document.getElementById('tensePillsBar');
+      if (!bar) return;
+      bar.innerHTML = '';
+      TENSES_META.forEach(t => {
+        const on = state.enabledTenses.includes(t.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = on
+          ? 'px-3 py-1.5 rounded-full text-xs font-semibold border border-tealBrand bg-tealBrand text-white shadow-sm transition'
+          : 'px-3 py-1.5 rounded-full text-xs font-medium border border-sandDark bg-white text-muted hover:border-tealBrand hover:text-ink transition';
+        btn.innerHTML = `${on ? '✓ ' : ''}${escapeHtml(t.short)} <span class="opacity-75 text-[10px]">(${t.level})</span>`;
+        btn.addEventListener('click', () => {
+          const exists = state.enabledTenses.includes(t.id);
+          if (exists) {
+            const next = state.enabledTenses.filter(x => x !== t.id);
+            if (!next.length) { showToast('Має бути обраний хоча б один час'); return; }
+            if (state.tenseSub === 'switch' && next.length === 1 && next[0] === 'presente') {
+              showToast('У «Перемкни час» потрібен ще хоча б один час крім Теперішнього');
+              return;
+            }
+            if (state.tenseSub === 'marker' && next.length < 2) {
+              showToast('У «За маркером» потрібно мінімум 2 часи');
+              return;
+            }
+            state.enabledTenses = next;
+          } else {
+            state.enabledTenses.push(t.id);
+          }
+          saveState();
+          renderTensePills();
+          loadTenseDrill();
+        });
+        bar.appendChild(btn);
+      });
+
+      const presetSet = state.enabledTenses.slice().sort().join(',');
+      const presets = {
+        start: ['futuro', 'gerundio', 'presente'].join(','),
+        spain5: ['futuro', 'gerundio', 'indefinido', 'perfecto', 'presente'].join(','),
+        all6: ['futuro', 'gerundio', 'imperfecto', 'indefinido', 'perfecto', 'presente'].join(','),
+      };
+      document.querySelectorAll('.tense-preset-btn').forEach(b => {
+        const match = presets[b.dataset.tensePreset] === presetSet;
+        b.className = match
+          ? 'tense-preset-btn px-2.5 py-1 rounded-full border border-tealBrand bg-tealSoft text-tealBrand font-semibold transition'
+          : 'tense-preset-btn px-2.5 py-1 rounded-full border border-sandDark bg-white text-ink hover:border-tealBrand font-medium transition';
+      });
+
+      const inpBtn = document.getElementById('tenseInputModeBtn');
+      if (inpBtn) {
+        inpBtn.textContent = `Відповідь: ${state.tenseInput === 'type' ? 'введення' : 'вибір'}`;
+        inpBtn.classList.toggle('hidden', state.tenseSub === 'marker');
+      }
+      const fBtn = document.getElementById('tenseFormulaToggleBtn');
+      if (fBtn) {
+        fBtn.textContent = `Формула: ${state.tenseShowFormula ? 'увімк' : 'вимк'}`;
+        fBtn.className = state.tenseShowFormula
+          ? 'px-2.5 py-1 rounded-full border border-tealBrand/40 bg-tealSoft text-tealBrand font-medium transition'
+          : 'px-2.5 py-1 rounded-full border border-sandDark bg-white text-muted hover:text-ink font-medium transition';
+      }
+    }
+
+    function renderTenseCheatSheet() {
+      const sheet = document.getElementById('tenseCheatSheet');
+      if (!sheet) return;
+      sheet.classList.toggle('hidden', !tenseState.cheatOpen);
+      if (!tenseState.cheatOpen || !tenseState.verb || !tenseState.sub) return;
+      const v = tenseState.verb;
+      const sub = tenseState.sub;
+      document.getElementById('tenseCheatTitle').textContent = `Дієслово «${v.inf}» (${v.ukInf}) · особа «${sub.es}» (${sub.uk}) в усіх 6 часах`;
+      const grid = document.getElementById('tenseCheatGrid');
+      grid.innerHTML = '';
+      TENSES_META.forEach(t => {
+        const isCurrent = t.id === tenseState.targetTense;
+        const form = conjugateVerbTense(v, t.id, sub.key);
+        const card = document.createElement('div');
+        card.className = isCurrent
+          ? 'rounded-xl border-2 border-tealBrand bg-white p-3 space-y-1 shadow-sm'
+          : 'rounded-xl border border-sandDark bg-white/90 p-3 space-y-1';
+        const formWithSub = `${sub.es} ${form}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold ${isCurrent ? 'text-tealBrand' : 'text-ink'}">${escapeHtml(t.short)} · ${escapeHtml(t.esName)}</span>
+            <button type="button" data-cheat-speak class="w-7 h-7 rounded-lg hover:bg-sand text-tealBrand flex items-center justify-center shrink-0" title="Озвучити">🔊</button>
+          </div>
+          <div class="text-sm font-extrabold text-ink">${escapeHtml(formWithSub)}</div>
+          <div class="text-[11px] font-mono text-tealBrand/85">${escapeHtml(spanishToUkPhonetics(formWithSub))}</div>
+          <div class="text-[11px] text-muted leading-snug"><strong>Маркери:</strong> ${escapeHtml(t.markersList)}</div>
+          <div class="text-[11px] text-muted leading-snug">${escapeHtml(t.when)}</div>`;
+        card.querySelector('[data-cheat-speak]').addEventListener('click', () => speakText(formWithSub, 0.9));
+        grid.appendChild(card);
+      });
+    }
+
+    function loadTenseDrill() {
+      tenseState.answered = false;
+      const subMode = state.tenseSub;
+      const poolTenses = getActiveTensesForSub(subMode);
+
+      // Pick next verb & tense from no-repeat decks
+      const targetTense = pickFromDeck(`tense_t_${subMode}_${poolTenses.join('_')}`, poolTenses, x => x);
+      const eligibleVerbs = TENSE_VERBS.filter(v => !(v.skipTenses && v.skipTenses.includes(targetTense)));
+      const verb = pickFromDeck(`tense_v_${subMode}`, eligibleVerbs, v => v.inf);
+      const sub = pickFromDeck(`tense_s_${subMode}`, TENSE_SUBJECTS, s => s.es);
+
+      tenseState.verb = verb;
+      tenseState.sub = sub;
+      tenseState.targetTense = targetTense;
+
+      const meta = TENSES_BY_ID[targetTense];
+      const baseData = buildTenseSentence(verb, 'presente', sub);
+      const targetData = buildTenseSentence(verb, targetTense, sub);
+      tenseState.answerForm = targetData.form;
+      tenseState.answerFull = targetData.esFull;
+      tenseState.baseEs = baseData.esNoMarker;
+
+      document.getElementById('tenseScoreBadge').textContent = `Правильно: ${tenseState.solved} / ${tenseState.total}`;
+      document.getElementById('tenseFeedbackBox').classList.add('hidden');
+      document.getElementById('tenseNextBtn').classList.add('hidden');
+
+      document.getElementById('tenseSwitchPrompt').classList.toggle('hidden', subMode !== 'switch');
+      document.getElementById('tenseMarkerPrompt').classList.toggle('hidden', subMode !== 'marker');
+      document.getElementById('tenseFormsPrompt').classList.toggle('hidden', subMode !== 'forms');
+
+      if (subMode === 'switch') {
+        document.getElementById('tsBaseEs').textContent = baseData.esNoMarker;
+        document.getElementById('tsBasePh').textContent = spanishToUkPhonetics(baseData.esNoMarker);
+        document.getElementById('tsBaseUk').textContent = baseData.ukBase;
+        document.getElementById('tsTargetBadge').textContent = `${meta.short} (${meta.esName})`;
+        document.getElementById('tsTargetUk').textContent = targetData.ukFull;
+        const fp = document.getElementById('tsFormulaPill');
+        fp.textContent = `Формула: ${meta.formula}`;
+        fp.classList.toggle('hidden', !state.tenseShowFormula);
+      } else if (subMode === 'marker') {
+        document.getElementById('tmVerbBadge').textContent = `${verb.inf} — ${verb.ukInf} ${spanishToUkPhonetics(verb.inf)}`;
+        document.getElementById('tmSentenceEs').innerHTML = `<span class="px-2 py-0.5 rounded-lg bg-tealSoft text-tealBrand">${escapeHtml(meta.markerEs)}</span> ${escapeHtml(sub.es)} <span class="inline-block px-3 border-b-2 border-tealBrand text-tealBrand">_____</span> ${escapeHtml(verb.objEs)}.`;
+        document.getElementById('tmSentenceUk').textContent = targetData.ukFull;
+        const fp = document.getElementById('tmFormulaPill');
+        fp.textContent = `Підказка: зверни увагу на слово «${meta.markerEs}» (${meta.markerUk.toLowerCase()})`;
+        fp.classList.toggle('hidden', !state.tenseShowFormula);
+      } else {
+        document.getElementById('tfTenseBadge').textContent = `${meta.short} · ${meta.esName}`;
+        document.getElementById('tfLevelBadge').textContent = meta.level;
+        document.getElementById('tfVerbInf').textContent = verb.inf;
+        document.getElementById('tfVerbMeta').textContent = `${spanishToUkPhonetics(verb.inf)} · ${verb.ukInf}`;
+        const pInfo = TENSE_PERSON_LABELS[sub.key];
+        document.getElementById('tfPronounEs').textContent = pInfo.es;
+        document.getElementById('tfPronounUk').textContent = `(${pInfo.uk})`;
+        const fp = document.getElementById('tfFormulaPill');
+        fp.textContent = `Формула: ${meta.formula}`;
+        fp.classList.toggle('hidden', !state.tenseShowFormula);
+      }
+
+      const useTyping = (state.tenseInput === 'type' && subMode !== 'marker');
+      const grid = document.getElementById('tenseOptionsGrid');
+      const typeWrap = document.getElementById('tenseTypeWrap');
+      grid.classList.toggle('hidden', useTyping);
+      typeWrap.classList.toggle('hidden', !useTyping);
+
+      if (useTyping) {
+        const inp = document.getElementById('tenseTypeInput');
+        inp.value = ''; inp.disabled = false;
+        const hintEl = document.getElementById('tenseTypePrefixHint');
+        if (subMode === 'switch') {
+          hintEl.innerHTML = `Доповни форму дієслова: <strong class="text-ink">${escapeHtml(meta.markerEs)} ${escapeHtml(sub.es)}</strong> <span class="text-tealBrand font-bold">[ ___ ]</span> <strong class="text-ink">${escapeHtml(verb.objEs)}.</strong>`;
+          inp.placeholder = 'Введіть форму дієслова (напр. estoy hablando)...';
+        } else {
+          hintEl.innerHTML = `Введіть форму для <strong class="text-ink">${escapeHtml(TENSE_PERSON_LABELS[sub.key].es)}</strong> у часі <strong>${escapeHtml(meta.esName)}</strong>`;
+          inp.placeholder = 'Введіть форму дієслова...';
+        }
+        setTimeout(() => inp.focus(), 40);
+      } else {
+        // Build 4 smart options
+        const optItems = [];
+        const seenForms = new Set([targetData.form.toLowerCase()]);
+        optItems.push({ form: targetData.form, tenseId: targetTense, isCorrect: true });
+
+        if (subMode === 'forms') {
+          // Distractors: other persons in the same tense + same person in other tenses
+          const otherPersons = shuffle(Object.keys(TENSE_PERSON_LABELS).filter(k => k !== sub.key));
+          for (const pk of otherPersons) {
+            const f = conjugateVerbTense(verb, targetTense, pk);
+            if (!seenForms.has(f.toLowerCase())) {
+              seenForms.add(f.toLowerCase());
+              optItems.push({ form: f, tenseId: targetTense, isCorrect: false });
+            }
+            if (optItems.length >= 4) break;
+          }
+        }
+        // Fill remaining options with the SAME verb & person in other tenses!
+        const otherTenses = shuffle(TENSES_META.map(t => t.id).filter(id => id !== targetTense));
+        for (const ot of otherTenses) {
+          if (optItems.length >= 4) break;
+          const f = conjugateVerbTense(verb, ot, sub.key);
+          if (!seenForms.has(f.toLowerCase())) {
+            seenForms.add(f.toLowerCase());
+            optItems.push({ form: f, tenseId: ot, isCorrect: false });
+          }
+        }
+        // Fallback if still < 4
+        for (const pk of shuffle(Object.keys(TENSE_PERSON_LABELS))) {
+          if (optItems.length >= 4) break;
+          const f = conjugateVerbTense(verb, targetTense, pk);
+          if (!seenForms.has(f.toLowerCase())) {
+            seenForms.add(f.toLowerCase());
+            optItems.push({ form: f, tenseId: targetTense, isCorrect: false });
+          }
+        }
+
+        grid.innerHTML = '';
+        shuffle(optItems).forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.form = opt.form;
+          btn.className = 'word-chip text-left p-4 rounded-2xl border-2 border-sandDark bg-white text-ink hover:border-tealBrand transition space-y-0.5';
+          if (subMode === 'switch') {
+            btn.innerHTML = `<div class="text-sm sm:text-base font-medium text-muted">${escapeHtml(meta.markerEs)} ${escapeHtml(sub.es)} <strong class="text-ink font-extrabold">${escapeHtml(opt.form)}</strong> ${escapeHtml(verb.objEs)}.</div>`;
+          } else {
+            btn.className = 'word-chip p-4 rounded-2xl border-2 border-sandDark bg-white text-ink font-bold text-base sm:text-lg hover:border-tealBrand transition text-center';
+            btn.textContent = opt.form;
+          }
+          btn.addEventListener('click', () => handleTenseAnswer(opt.form, btn));
+          grid.appendChild(btn);
+        });
+      }
+      renderTenseCheatSheet();
+    }
+
+    function handleTenseAnswer(userVal, clickedBtn) {
+      if (tenseState.answered) return;
+      const cleaned = normAns(userVal);
+      if (!cleaned) return;
+      tenseState.answered = true;
+      tenseState.total += 1;
+
+      const expectedForm = tenseState.answerForm;
+      const expectedFull = tenseState.answerFull;
+      // In typing mode, accept either just the verb form ("estoy hablando") OR the whole sentence!
+      const okExact = cleaned === normAns(expectedForm) || cleaned === normAns(expectedFull);
+      const okNoAcc = !okExact && (
+        stripAccents(cleaned) === stripAccents(normAns(expectedForm)) ||
+        stripAccents(cleaned) === stripAccents(normAns(expectedFull))
+      );
+      const ok = okExact || okNoAcc;
+      if (ok) tenseState.solved += 1;
+
+      const meta = TENSES_BY_ID[tenseState.targetTense];
+      recordAnswer(ok, meta.level, `Часи: ${meta.esName}`, 12);
+      document.getElementById('tenseScoreBadge').textContent = `Правильно: ${tenseState.solved} / ${tenseState.total}`;
+
+      if (clickedBtn) {
+        document.querySelectorAll('#tenseOptionsGrid button').forEach(b => {
+          b.disabled = true;
+          const isAns = b.dataset.form === expectedForm;
+          if (isAns) {
+            b.classList.remove('border-sandDark', 'bg-white');
+            b.classList.add('border-good', 'bg-goodBg', 'text-good');
+          } else if (b === clickedBtn && !ok) {
+            b.classList.remove('border-sandDark', 'bg-white');
+            b.classList.add('border-bad', 'bg-badBg', 'text-bad', 'line-through');
+          }
+        });
+      } else {
+        document.getElementById('tenseTypeInput').disabled = true;
+      }
+
+      const v = tenseState.verb;
+      const sub = tenseState.sub;
+      const targetData = buildTenseSentence(v, tenseState.targetTense, sub);
+      const fb = document.getElementById('tenseFeedbackBox');
+      fb.classList.remove('hidden');
+      fb.className = ok
+        ? 'feedback-enter rounded-2xl p-4 sm:p-5 border border-good/25 bg-goodBg text-sm space-y-3'
+        : 'feedback-enter rounded-2xl p-4 sm:p-5 border border-bad/25 bg-badBg text-sm space-y-3';
+
+      let extraHtml = '';
+      if (state.tenseSub === 'forms') {
+        // Full 6-person conjugation table for this verb & tense
+        const rows = Object.keys(TENSE_PERSON_LABELS).map(pk => {
+          const f = conjugateVerbTense(v, tenseState.targetTense, pk);
+          const isCur = pk === sub.key;
+          return `<button type="button" data-tense-speak="${escapeHtml(f)}" class="text-left p-2 rounded-xl border ${isCur ? 'border-tealBrand bg-tealSoft font-bold' : 'border-sandDark bg-white hover:border-tealBrand'} transition">
+            <div class="text-[11px] text-muted">${escapeHtml(TENSE_PERSON_LABELS[pk].es)} (${escapeHtml(TENSE_PERSON_LABELS[pk].uk)})</div>
+            <div class="text-sm font-bold text-ink">${escapeHtml(f)}</div>
+            <div class="text-[10px] font-mono text-tealBrand/85">${escapeHtml(spanishToUkPhonetics(f))}</div>
+          </button>`;
+        }).join('');
+        extraHtml = `<div class="pt-2 border-t border-black/10 space-y-1.5"><div class="text-xs font-semibold text-muted">Усі особи в ${escapeHtml(meta.esName)} (натисни для озвучки):</div><div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${rows}</div></div>`;
+      } else {
+        // Compact timeline strip showing the same verb+subject across all 6 tenses!
+        const strip = TENSES_META.map(t => {
+          const f = conjugateVerbTense(v, t.id, sub.key);
+          const isCur = t.id === tenseState.targetTense;
+          const full = `${t.markerEs} ${sub.es} ${f} ${v.objEs}.`;
+          return `<button type="button" data-tense-speak="${escapeHtml(full)}" class="text-left p-2 rounded-xl border ${isCur ? 'border-tealBrand bg-white ring-1 ring-tealBrand' : 'border-sandDark/80 bg-white/80 hover:border-tealBrand'} transition">
+            <div class="text-[10px] font-semibold ${isCur ? 'text-tealBrand' : 'text-muted'}">${escapeHtml(t.short)} · ${escapeHtml(t.markerEs)}</div>
+            <div class="text-xs sm:text-sm font-bold text-ink">${escapeHtml(sub.es)} ${escapeHtml(f)}</div>
+            <div class="text-[10px] font-mono text-tealBrand/85">${escapeHtml(spanishToUkPhonetics(sub.es + ' ' + f))}</div>
+          </button>`;
+        }).join('');
+        extraHtml = `<div class="pt-2 border-t border-black/10 space-y-1.5"><div class="text-xs font-semibold text-muted">Лінія часу для «${escapeHtml(sub.es)} + ${escapeHtml(v.inf)}» (натисни, щоб почути):</div><div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${strip}</div></div>`;
+      }
+
+      fb.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="font-bold text-base ${ok ? 'text-good' : 'text-bad'}">${okExact ? '✓ Чудово!' : okNoAcc ? '✓ Правильно (зверни увагу на наголос!)' : '✗ Помилка'}</div>
+            <div class="text-base font-extrabold text-ink break-words">${escapeHtml(state.tenseSub === 'forms' ? `${TENSE_PERSON_LABELS[sub.key].es} → ${expectedForm}` : expectedFull)}</div>
+            <div class="text-xs font-mono text-tealBrand">${escapeHtml(spanishToUkPhonetics(state.tenseSub === 'forms' ? expectedForm : expectedFull))}</div>
+            <div class="text-xs sm:text-sm text-ink">${escapeHtml(targetData.ukFull)}</div>
+            <div class="text-xs text-muted pt-0.5"><strong>${escapeHtml(meta.esName)}:</strong> ${escapeHtml(meta.when)} ${v.note ? '<br/>💡 ' + escapeHtml(v.note) : ''}</div>
+          </div>
+          <button type="button" data-tense-speak="${escapeHtml(state.tenseSub === 'forms' ? expectedForm : expectedFull)}" class="w-10 h-10 shrink-0 rounded-full bg-white border border-sandDark text-tealBrand hover:border-tealBrand flex items-center justify-center transition" title="Озвучити відповідь">🔊</button>
+        </div>
+        ${extraHtml}`;
+
+      fb.querySelectorAll('[data-tense-speak]').forEach(b => {
+        b.addEventListener('click', () => speakText(b.dataset.tenseSpeak, 0.9));
+      });
+      document.getElementById('tenseNextBtn').classList.remove('hidden');
+      if (ok) speakText(state.tenseSub === 'forms' ? expectedForm : expectedFull, 0.95);
+    }
+
     // ==================== 15. LEVELS, DICT, MISTAKES, GRAMMAR, STATS ====================
     function renderLevels() {
       document.getElementById('levelsTotalDesc').textContent = `Усього ${SENTENCE_BANK.length.toLocaleString('uk-UA')} фраз (шкала A0–A2) + ${VERBS_DB.length} дієслів + ${COLORS_DB.length} кольорів + ${ANTONYMS_PAIRS.length} пар антонімів + словник (${BASE_DICT.length} слів із транскрипцією) + тренажер числівників, часу та слуху.`;
@@ -3670,6 +4471,7 @@
       const isBuilder = (m === 'build' || m === 'translate');
       document.getElementById('panel-builder').classList.toggle('hidden', !isBuilder);
       document.getElementById('panel-verbs').classList.toggle('hidden', m !== 'verbs');
+      document.getElementById('panel-tenses').classList.toggle('hidden', m !== 'tenses');
       document.getElementById('panel-adj').classList.toggle('hidden', m !== 'adj');
       document.getElementById('panel-topics').classList.toggle('hidden', m !== 'topics');
       const sepEl = document.getElementById('howToPlaySep');
@@ -3683,6 +4485,11 @@
         document.getElementById('verbConjPanel').classList.toggle('hidden', state.verbSub === 'match');
         document.getElementById('verbMatchPanel').classList.toggle('hidden', state.verbSub !== 'match');
         if (state.verbSub === 'match') loadVerbMatch(); else loadVerbConj();
+      }
+      if (m === 'tenses') {
+        document.querySelectorAll('.tense-sub-btn').forEach(b => b.className = b.dataset.tenseSub === state.tenseSub ? 'tense-sub-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-tealBrand text-white shadow-sm transition' : 'tense-sub-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-ink transition');
+        renderTensePills();
+        loadTenseDrill();
       }
       if (m === 'adj') {
         document.querySelectorAll('.adj-sub-btn').forEach(b => b.className = b.dataset.adjSub === state.adjSub ? 'adj-sub-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-tealBrand text-white shadow-sm transition' : 'adj-sub-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-ink transition');
@@ -3775,6 +4582,38 @@
         }
       }));
       document.querySelectorAll('.verb-sub-btn').forEach(b => b.addEventListener('click', () => { state.verbSub = b.dataset.verbSub; saveState(); applyTrainerModeUI(); }));
+      document.querySelectorAll('.tense-sub-btn').forEach(b => b.addEventListener('click', () => { state.tenseSub = b.dataset.tenseSub; saveState(); applyTrainerModeUI(); }));
+      document.querySelectorAll('.tense-preset-btn').forEach(b => b.addEventListener('click', () => {
+        const p = b.dataset.tensePreset;
+        if (p === 'start') state.enabledTenses = ['presente', 'gerundio', 'futuro'];
+        else if (p === 'spain5') state.enabledTenses = ['presente', 'gerundio', 'futuro', 'perfecto', 'indefinido'];
+        else state.enabledTenses = ['presente', 'gerundio', 'futuro', 'perfecto', 'indefinido', 'imperfecto'];
+        saveState(); renderTensePills(); loadTenseDrill();
+      }));
+      document.getElementById('tenseInputModeBtn').addEventListener('click', () => {
+        state.tenseInput = state.tenseInput === 'type' ? 'choice' : 'type';
+        saveState(); renderTensePills(); loadTenseDrill();
+      });
+      document.getElementById('tenseFormulaToggleBtn').addEventListener('click', () => {
+        state.tenseShowFormula = !state.tenseShowFormula;
+        saveState(); renderTensePills();
+        ['tsFormulaPill', 'tmFormulaPill', 'tfFormulaPill'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', !state.tenseShowFormula);
+        });
+      });
+      document.getElementById('tenseToggleCheatBtn').addEventListener('click', () => {
+        tenseState.cheatOpen = !tenseState.cheatOpen;
+        renderTenseCheatSheet();
+      });
+      document.getElementById('tenseCheatCloseBtn').addEventListener('click', () => {
+        tenseState.cheatOpen = false;
+        renderTenseCheatSheet();
+      });
+      document.getElementById('tsSpeakBaseBtn').addEventListener('click', () => { if (tenseState.baseEs) speakText(tenseState.baseEs, 0.9); });
+      document.getElementById('tfSpeakInfBtn').addEventListener('click', () => { if (tenseState.verb) speakText(tenseState.verb.inf, 0.9); });
+      document.getElementById('tenseTypeCheckBtn').addEventListener('click', () => handleTenseAnswer(document.getElementById('tenseTypeInput').value, null));
+      document.getElementById('tenseNextBtn').addEventListener('click', loadTenseDrill);
       document.querySelectorAll('.adj-sub-btn').forEach(b => b.addEventListener('click', () => { state.adjSub = b.dataset.adjSub; saveState(); applyTrainerModeUI(); }));
       document.querySelectorAll('.topic-sub-btn').forEach(b => b.addEventListener('click', () => { state.topicSub = b.dataset.topicSub; saveState(); applyTrainerModeUI(); }));
 
@@ -3921,6 +4760,7 @@
           if (e.target.tagName === 'BUTTON') return; // button click already handles it!
           if (e.target.id === 'typingInput') { e.preventDefault(); if (session.checked) nextQuestion(); else checkAnswer(); return; }
           if (e.target.id === 'vcTypeInput') { e.preventDefault(); if (vcState.answered) loadVerbConj(); else handleVerbAnswer(e.target.value, null); return; }
+          if (e.target.id === 'tenseTypeInput') { e.preventDefault(); if (tenseState.answered) loadTenseDrill(); else handleTenseAnswer(e.target.value, null); return; }
           if (e.target.id === 'colorTypeInput') { e.preventDefault(); if (colorState.answered) loadColorDrill(); else handleColorAnswer(e.target.value, null); return; }
           if (e.target.id === 'numInput') { e.preventDefault(); if (numState.answered) loadNumberDrill(); else checkNumberDrill(); return; }
           if (e.target.id === 'timeInput') { e.preventDefault(); if (timeState.answered) loadTimeDrill(); else checkTimeDrill(); return; }
@@ -3929,6 +4769,8 @@
             else if (session.selectedIds.length > 0) { e.preventDefault(); checkAnswer(); }
           } else if (state.trainerMode === 'verbs' && state.verbSub !== 'match' && vcState.answered) {
             e.preventDefault(); loadVerbConj();
+          } else if (state.trainerMode === 'tenses' && tenseState.answered) {
+            e.preventDefault(); loadTenseDrill();
           } else if (state.trainerMode === 'adj') {
             if (state.adjSub === 'colors' && colorState.answered) { e.preventDefault(); loadColorDrill(); }
             else if (state.adjSub === 'agree' && adjState.answered) { e.preventDefault(); loadAdjAgree(); }
