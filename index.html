@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>¡Vamos! — Тренажёр испанского языка A0–A2 (Испания)</title>
+  <meta name="description" content="Тренажёр испанского языка A0–A2 (Испания): сборка и перевод фраз, глаголы, цвета, прилагательные, числа, время, ответы на слух и словарь с интервальным повторением." />
+  <meta name="theme-color" content="#0F6B6B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="¡Vamos!" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -52,10 +60,17 @@
     .flashcard-inner.flipped { transform: rotateY(180deg); }
     .flashcard-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
     .flashcard-back { transform: rotateY(180deg); }
-    .match-card { transition: all 0.15s ease; }
+    .match-card { transition: all 0.15s ease; min-height: 54px; display: flex; align-items: center; }
     .match-card.selected { border-color: #0F6B6B; background: #E6F2F1; box-shadow: 0 0 0 2px rgba(15,107,107,0.2); }
-    .match-card.matched { border-color: #1A7F5A; background: #E7F6EF; color: #1A7F5A; opacity: 0.72; cursor: default; }
-    .match-card.wrong-flash { border-color: #B83A3A; background: #FDECEC; color: #B83A3A; }
+    .match-card.matched { border-color: #1A7F5A; background: #E7F6EF; color: #1A7F5A; opacity: 0.78; cursor: default; }
+    .match-card.wrong-flash { border-color: #B83A3A; background: #FDECEC; color: #B83A3A; animation: shakeX 0.28s ease; }
+    .feedback-enter { animation: fadeUp 0.2s ease-out; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shakeX { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #0F6B6B; outline-offset: 2px; }
+    .scroll-fade-wrap { position: relative; }
+    .scroll-fade-wrap::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 28px; pointer-events: none; background: linear-gradient(to left, #FBF9F5 15%, rgba(251, 249, 245, 0)); }
+    @media (min-width: 768px) { .scroll-fade-wrap::after { display: none; } }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -89,17 +104,19 @@
       </div>
     </div>
 
-    <nav class="max-w-5xl mx-auto px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Разделы">
-      <button data-tab="trainer" type="button" class="tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium">Тренажёр</button>
-      <button data-tab="levels" type="button" class="tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium">Уровни</button>
-      <button data-tab="dictionary" type="button" class="tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium">Словарь</button>
-      <button data-tab="mistakes" type="button" class="tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5">
-        Ошибки
-        <span id="mistakesBadge" class="hidden min-w-[20px] h-5 px-1.5 rounded-full bg-bad text-white text-[11px] font-bold flex items-center justify-center">0</span>
-      </button>
-      <button data-tab="grammar" type="button" class="tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium">Грамматика</button>
-      <button data-tab="stats" type="button" class="tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium">Статистика</button>
-    </nav>
+    <div class="max-w-5xl mx-auto scroll-fade-wrap">
+      <nav class="px-4 pb-2.5 pr-8 flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Разделы">
+        <button data-tab="trainer" type="button" class="tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium">Тренажёр</button>
+        <button data-tab="levels" type="button" class="tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium">Уровни</button>
+        <button data-tab="dictionary" type="button" class="tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium">Словарь</button>
+        <button data-tab="mistakes" type="button" class="tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5">
+          Ошибки
+          <span id="mistakesBadge" class="hidden min-w-[20px] h-5 px-1.5 rounded-full bg-bad text-white text-[11px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button data-tab="grammar" type="button" class="tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium">Грамматика</button>
+        <button data-tab="stats" type="button" class="tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium">Статистика</button>
+      </nav>
+    </div>
   </header>
 
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-6">
@@ -107,19 +124,21 @@
     <!-- ==================== TAB: TRAINER ==================== -->
     <section id="view-trainer" class="space-y-4">
       <!-- Mode Selector Bar -->
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="Режимы тренировки">
-        <button data-mode="build" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">🧱 Сборка RU→ES</button>
-        <button data-mode="translate" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">🔄 Перевод ES→RU</button>
-        <button data-mode="verbs" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">⚡ Глаголы</button>
-        <button data-mode="adj" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">🎨 Цвета и прилагательные</button>
-        <button data-mode="topics" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">🔢 Числа и время</button>
+      <div class="scroll-fade-wrap">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pr-8" role="tablist" aria-label="Режимы тренировки">
+          <button data-mode="build" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">🧱 Сборка RU→ES</button>
+          <button data-mode="translate" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">🔄 Перевод ES→RU</button>
+          <button data-mode="verbs" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">⚡ Глаголы</button>
+          <button data-mode="adj" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">🎨 Цвета и прилагательные</button>
+          <button data-mode="topics" type="button" class="mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition">🔢 Числа, время и слух</button>
+        </div>
       </div>
 
       <!-- Quick controls strip -->
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="howToPlayBtn" type="button" class="underline underline-offset-4 font-medium text-ink hover:text-tealBrand transition">Как играть</button>
-          <span class="text-sandDark">•</span>
+          <button id="howToPlayBtn" type="button" class="px-2.5 py-1 rounded-full border border-sandDark/80 bg-white font-medium text-ink hover:border-tealBrand hover:text-tealBrand transition text-xs">Как играть</button>
+          <span id="howToPlaySep" class="text-sandDark">•</span>
           <label id="levelSelectWrap" class="inline-flex items-center gap-1.5 text-muted">
             <span>Уровень:</span>
             <select id="trainerLevelSelect" class="bg-white border border-sandDark rounded-lg px-2 py-1 text-ink font-medium focus:outline-none focus:border-tealBrand"></select>
@@ -149,14 +168,19 @@
 
       <!-- ========== PANEL 1: SENTENCE BUILDER & TYPING (RU->ES / ES->RU) ========== -->
       <div id="panel-builder" class="bg-white rounded-3xl border border-sandDark shadow-sm p-5 sm:p-8 space-y-5">
-        <div class="grid grid-cols-2 gap-3 sm:gap-4">
-          <div class="border border-sandDark rounded-2xl px-4 py-3.5 text-center bg-[#FFFEFC]">
-            <div id="roundLabel" class="text-lg sm:text-2xl font-bold text-ink tracking-tight">Раунд 1 из 10</div>
-            <div id="sessionModeBadge" class="text-[11px] font-medium text-muted mt-0.5">Уровень A0</div>
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            <div class="border border-sandDark rounded-2xl px-4 py-3.5 text-center bg-[#FFFEFC]">
+              <div id="roundLabel" class="text-lg sm:text-2xl font-bold text-ink tracking-tight">Раунд 1 из 10</div>
+              <div id="sessionModeBadge" class="text-[11px] font-medium text-muted mt-0.5 truncate">Уровень A0</div>
+            </div>
+            <div class="border border-sandDark rounded-2xl px-4 py-3.5 text-center bg-[#FFFEFC]">
+              <div class="text-xs font-medium text-muted">Правильно</div>
+              <div id="correctCountLabel" class="text-xl sm:text-2xl font-extrabold text-ink">0</div>
+            </div>
           </div>
-          <div class="border border-sandDark rounded-2xl px-4 py-3.5 text-center bg-[#FFFEFC]">
-            <div class="text-xs font-medium text-muted">Правильно</div>
-            <div id="correctCountLabel" class="text-xl sm:text-2xl font-extrabold text-ink">0</div>
+          <div class="h-1.5 bg-sand rounded-full overflow-hidden" aria-hidden="true">
+            <div id="roundProgressBar" class="h-full bg-tealBrand rounded-full transition-all duration-300" style="width:0%"></div>
           </div>
         </div>
 
@@ -218,10 +242,10 @@
             <button id="undoBtn" type="button" disabled class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full font-medium text-sm border border-sandDark bg-white text-ink hover:border-tealBrand disabled:bg-sand/60 disabled:text-muted disabled:border-transparent disabled:cursor-not-allowed transition">
               Отменить
             </button>
-            <button id="resetBtn" type="button" class="px-5 py-2.5 rounded-full font-medium text-sm border border-sandDark bg-white text-ink hover:border-tealBrand transition">
+            <button id="resetBtn" type="button" disabled class="px-5 py-2.5 rounded-full font-medium text-sm border border-sandDark bg-white text-ink hover:border-tealBrand disabled:bg-sand/60 disabled:text-muted disabled:border-transparent disabled:cursor-not-allowed transition">
               Сбросить
             </button>
-            <button id="skipBtn" type="button" class="ml-auto px-4 py-2 rounded-full text-xs font-medium text-muted hover:text-ink transition">
+            <button id="skipBtn" type="button" class="ml-auto px-3.5 py-2 rounded-full text-xs font-medium text-muted hover:text-ink hover:bg-sand/60 transition">
               Пропустить
             </button>
           </div>
@@ -290,11 +314,12 @@
 
           <div id="vcOptionsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto"></div>
 
-          <div id="vcTypeArea" class="hidden max-w-md mx-auto space-y-3">
-            <div class="flex gap-2">
-              <input id="vcTypeInput" type="text" autocomplete="off" spellcheck="false" placeholder="Например: tienes" class="flex-1 px-4 py-3 rounded-2xl border-2 border-sandDark bg-cream text-lg font-semibold focus:outline-none focus:border-tealBrand" />
-              <button id="vcTypeCheckBtn" type="button" class="px-5 py-3 rounded-2xl bg-tealBrand text-white font-semibold text-sm hover:bg-tealHover transition">Проверить</button>
+          <div id="vcTypeArea" class="hidden max-w-md mx-auto space-y-2.5">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="vcTypeInput" type="text" autocomplete="off" spellcheck="false" placeholder="Например: tienes" class="min-w-0 flex-1 px-4 py-3 rounded-2xl border-2 border-sandDark bg-cream text-base sm:text-lg font-semibold focus:outline-none focus:border-tealBrand" />
+              <button id="vcTypeCheckBtn" type="button" class="shrink-0 px-5 py-3 rounded-2xl bg-tealBrand text-white font-semibold text-sm hover:bg-tealHover transition">Проверить</button>
             </div>
+            <div class="flex flex-wrap justify-center gap-1.5" data-accent-target="vcTypeInput"></div>
           </div>
 
           <div id="vcFeedbackBox" class="hidden rounded-2xl p-4 border space-y-3"></div>
@@ -349,9 +374,12 @@
             </div>
           </div>
           <div id="colorOptionsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto"></div>
-          <div class="max-w-md mx-auto flex gap-2">
-            <input id="colorTypeInput" type="text" autocomplete="off" spellcheck="false" placeholder="Или введите цвет сами (напр. roja)" class="flex-1 px-4 py-2.5 rounded-2xl border-2 border-sandDark bg-cream text-sm sm:text-base font-medium focus:outline-none focus:border-tealBrand" />
-            <button id="colorTypeCheckBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-tealBrand text-white font-semibold text-sm hover:bg-tealHover transition">ОК</button>
+          <div class="max-w-md mx-auto space-y-2">
+            <div class="flex gap-2">
+              <input id="colorTypeInput" type="text" autocomplete="off" spellcheck="false" placeholder="Или введите цвет сами (напр. roja)" class="min-w-0 flex-1 px-4 py-2.5 rounded-2xl border-2 border-sandDark bg-cream text-sm sm:text-base font-medium focus:outline-none focus:border-tealBrand" />
+              <button id="colorTypeCheckBtn" type="button" class="shrink-0 px-4 py-2.5 rounded-2xl bg-tealBrand text-white font-semibold text-sm hover:bg-tealHover transition">ОК</button>
+            </div>
+            <div class="flex flex-wrap justify-center gap-1.5" data-accent-target="colorTypeInput"></div>
           </div>
           <div id="colorFeedbackBox" class="hidden rounded-2xl p-4 border text-sm"></div>
           <div class="flex justify-center">
@@ -391,15 +419,15 @@
         </div>
       </div>
 
-      <!-- ========== PANEL 4: NUMBERS & TIME (LA HORA) ========== -->
+      <!-- ========== PANEL 4: NUMBERS, TIME & LISTENING ========== -->
       <div id="panel-topics" class="hidden bg-white rounded-3xl border border-sandDark shadow-sm p-5 sm:p-8 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="inline-flex bg-sand rounded-full p-1 border border-sandDark/60">
-            <button data-topic-sub="numbers" type="button" class="topic-sub-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">🔢 Числа (писать самому)</button>
-            <button data-topic-sub="time" type="button" class="topic-sub-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">🕐 Время (La hora)</button>
-            <button data-topic-sub="listen" type="button" class="topic-sub-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">🎧 Ответы на слух</button>
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="inline-flex flex-wrap bg-sand rounded-2xl sm:rounded-full p-1 border border-sandDark/60 gap-1">
+            <button data-topic-sub="numbers" type="button" class="topic-sub-btn whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">🔢 Числа</button>
+            <button data-topic-sub="time" type="button" class="topic-sub-btn whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">🕐 Время</button>
+            <button data-topic-sub="listen" type="button" class="topic-sub-btn whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">🎧 На слух</button>
           </div>
-          <span id="topicDrillScore" class="px-2.5 py-1 rounded-full bg-sand text-ink text-xs font-medium">Верно: 0 / 0</span>
+          <span id="topicDrillScore" class="px-2.5 py-1 rounded-full bg-sand text-ink text-xs font-medium shrink-0">Верно: 0 / 0</span>
         </div>
 
         <!-- Numbers Drill -->
@@ -415,13 +443,16 @@
             <div class="text-sm text-muted">Напишите число по-испански словами</div>
             <div id="numBigDisplay" class="text-6xl sm:text-7xl font-extrabold text-tealBrand tracking-tight">47</div>
           </div>
-          <div class="max-w-md mx-auto flex gap-2">
-            <input id="numInput" type="text" autocomplete="off" spellcheck="false" placeholder="Например: cuarenta y siete" class="flex-1 px-4 py-3 rounded-2xl border-2 border-sandDark bg-cream text-base sm:text-lg font-semibold focus:outline-none focus:border-tealBrand" />
-            <button id="numCheckBtn" type="button" class="px-5 py-3 rounded-2xl bg-tealBrand text-white font-semibold text-sm hover:bg-tealHover transition">Проверить</button>
+          <div class="max-w-md mx-auto space-y-2.5">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="numInput" type="text" autocomplete="off" spellcheck="false" placeholder="Например: cuarenta y siete" class="min-w-0 flex-1 px-4 py-3 rounded-2xl border-2 border-sandDark bg-cream text-base sm:text-lg font-semibold focus:outline-none focus:border-tealBrand" />
+              <button id="numCheckBtn" type="button" class="shrink-0 px-5 py-3 rounded-2xl bg-tealBrand text-white font-semibold text-sm hover:bg-tealHover transition">Проверить</button>
+            </div>
+            <div class="flex flex-wrap justify-center gap-1.5" data-accent-target="numInput"></div>
           </div>
           <div id="numHintRow" class="text-center">
-            <button id="numShowHintBtn" type="button" class="text-xs underline text-muted hover:text-tealBrand">Показать первую букву</button>
-            <button id="numSpeakBtn" type="button" class="ml-3 text-xs underline text-muted hover:text-tealBrand">🔊 Озвучить</button>
+            <button id="numShowHintBtn" type="button" class="text-xs underline text-muted hover:text-tealBrand py-1 px-2">Показать первую букву</button>
+            <button id="numSpeakBtn" type="button" class="ml-2 text-xs underline text-muted hover:text-tealBrand py-1 px-2">🔊 Озвучить</button>
           </div>
           <div id="numFeedbackBox" class="hidden rounded-2xl p-4 border text-sm text-center"></div>
           <div class="flex justify-center">
@@ -441,14 +472,35 @@
               </div>
             </div>
           </div>
-          <div class="max-w-lg mx-auto flex gap-2">
-            <input id="timeInput" type="text" autocomplete="off" spellcheck="false" placeholder="Например: Son las tres menos cuarto" class="flex-1 px-4 py-3 rounded-2xl border-2 border-sandDark bg-cream text-base font-semibold focus:outline-none focus:border-tealBrand" />
-            <button id="timeCheckBtn" type="button" class="px-5 py-3 rounded-2xl bg-tealBrand text-white font-semibold text-sm hover:bg-tealHover transition">Проверить</button>
+          <div class="max-w-lg mx-auto flex flex-col sm:flex-row gap-2">
+            <input id="timeInput" type="text" autocomplete="off" spellcheck="false" placeholder="Например: Son las tres menos cuarto" class="min-w-0 flex-1 px-4 py-3 rounded-2xl border-2 border-sandDark bg-cream text-base font-semibold focus:outline-none focus:border-tealBrand" />
+            <button id="timeCheckBtn" type="button" class="shrink-0 px-5 py-3 rounded-2xl bg-tealBrand text-white font-semibold text-sm hover:bg-tealHover transition">Проверить</button>
           </div>
           <div id="timeChipsHelper" class="flex flex-wrap justify-center gap-2 max-w-lg mx-auto"></div>
           <div id="timeFeedbackBox" class="hidden rounded-2xl p-4 border text-sm text-center"></div>
           <div class="flex justify-center">
             <button id="timeNextBtn" type="button" class="hidden px-6 py-2.5 rounded-full bg-tealBrand text-white font-semibold text-sm hover:bg-tealHover transition shadow-sm">Другое время →</button>
+          </div>
+        </div>
+
+        <!-- Listening Replies Drill (properly inside panel-topics!) -->
+        <div id="listenDrillPanel" class="hidden space-y-5">
+          <div class="bg-cream/80 border border-sandDark rounded-2xl p-5 sm:p-6 text-center space-y-4">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span id="listenContextBadge" class="inline-block px-3 py-1 rounded-full bg-tealSoft text-tealBrand text-xs font-semibold">Ситуация</span>
+              <div class="inline-flex items-center bg-white rounded-full p-0.5 border border-sandDark text-xs font-semibold">
+                <button data-listen-rate="0.8" type="button" class="listen-rate-btn px-2.5 py-1 rounded-full text-muted transition">0.8×</button>
+                <button data-listen-rate="1" type="button" class="listen-rate-btn px-2.5 py-1 rounded-full bg-tealBrand text-white transition">1.0×</button>
+                <button data-listen-rate="1.25" type="button" class="listen-rate-btn px-2.5 py-1 rounded-full text-muted transition">1.25×</button>
+              </div>
+            </div>
+            <div class="text-sm text-muted">Прослушайте ответ собеседника и выберите, что он сказал:</div>
+            <button id="listenPlayBtn" type="button" class="mx-auto inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-tealBrand text-white text-base font-bold hover:bg-tealHover shadow-sm transition">🔊 Слушать ответ</button>
+          </div>
+          <div id="listenOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="listenFeedbackBox" class="hidden rounded-2xl p-4 text-sm space-y-1.5"></div>
+          <div class="flex justify-center sm:justify-end">
+            <button id="listenNextBtn" type="button" class="hidden px-6 py-2.5 rounded-full bg-tealBrand text-white text-sm font-semibold hover:bg-tealHover transition shadow-sm">Следующий ответ →</button>
           </div>
         </div>
       </div>
@@ -462,27 +514,7 @@
         <div class="flex-1 min-w-[140px] max-w-xs h-2.5 bg-sand rounded-full overflow-hidden">
           <div id="dailyGoalBar" class="h-full bg-tealBrand rounded-full transition-all duration-300" style="width:0%"></div>
         </div>
-        <div class="text-xs font-medium text-muted">Клавиши: <kbd class="px-1.5 py-0.5 rounded bg-sand text-ink font-mono text-[10px]">Enter</kbd> проверить/далее · <kbd class="px-1.5 py-0.5 rounded bg-sand text-ink font-mono text-[10px]">Backspace</kbd> отменить</div>
-        <div id="listenDrillPanel" class="hidden space-y-5">
-          <div class="bg-cream/80 border border-sandDark rounded-2xl p-6 text-center space-y-4">
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <span id="listenContextBadge" class="inline-block px-3 py-1 rounded-full bg-tealSoft text-tealBrand text-xs font-semibold">Ситуация</span>
-              <div class="inline-flex items-center bg-white rounded-full p-0.5 border border-sandDark text-xs font-semibold">
-                <button data-listen-rate="0.8" type="button" class="listen-rate-btn px-2.5 py-1 rounded-full text-muted transition">0.8×</button>
-                <button data-listen-rate="1" type="button" class="listen-rate-btn px-2.5 py-1 rounded-full bg-tealBrand text-white transition">1.0×</button>
-                <button data-listen-rate="1.25" type="button" class="listen-rate-btn px-2.5 py-1 rounded-full text-muted transition">1.25×</button>
-              </div>
-            </div>
-            <div class="text-sm text-muted">Прослушайте ответ собеседника и выберите, что он сказал:</div>
-            <button id="listenPlayBtn" type="button" class="mx-auto inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-tealBrand text-white text-base font-bold hover:bg-tealHover shadow-sm transition">🔊 Слушать ответ</button>
-            <div id="listenScoreBadge" class="text-xs text-muted font-medium">Верно: 0 / 0</div>
-          </div>
-          <div id="listenOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-          <div id="listenFeedbackBox" class="hidden rounded-2xl p-4 text-sm space-y-1.5"></div>
-          <div class="flex justify-end">
-            <button id="listenNextBtn" type="button" class="hidden px-6 py-2.5 rounded-full bg-tealBrand text-white text-sm font-semibold hover:bg-tealHover transition">Следующий ответ →</button>
-          </div>
-        </div>
+        <div class="hidden md:block text-xs font-medium text-muted">Клавиши: <kbd class="px-1.5 py-0.5 rounded bg-sand text-ink font-mono text-[10px]">Enter</kbd> проверить/далее · <kbd class="px-1.5 py-0.5 rounded bg-sand text-ink font-mono text-[10px]">Backspace</kbd> отменить</div>
       </div>
     </section>
 
@@ -500,7 +532,7 @@
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="text-2xl font-bold text-ink tracking-tight">Словарь и карточки</h1>
-          <p class="text-sm text-muted mt-1">Лексика из вашей шпаргалки (Испания) с транскрипцией, категориями и озвучкой.</p>
+          <p class="text-sm text-muted mt-1">Лексика и живые фразы Испании с категориями, примерами, озвучкой и интервальным повторением.</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="toggleFlashcardsBtn" type="button" class="px-4 py-2 rounded-full bg-tealBrand text-white text-sm font-semibold hover:bg-tealHover transition">Режим карточек</button>
@@ -508,10 +540,10 @@
         </div>
       </div>
 
-      <div id="flashcardsPanel" class="hidden bg-white rounded-3xl border border-sandDark p-6 space-y-4">
-        <div class="flex items-center justify-between">
+      <div id="flashcardsPanel" class="hidden bg-white rounded-3xl border border-sandDark p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-sm font-semibold text-ink">Флеш-карточки · <span id="fcCounter" class="text-muted font-normal">1 / 10</span></div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <select id="fcFilterSelect" class="bg-cream border border-sandDark rounded-lg px-2.5 py-1 text-xs font-medium text-ink">
               <option value="due">К повторению (SRS)</option>
               <option value="all">Все слова</option>
@@ -519,20 +551,20 @@
               <option value="verbs">Только глаголы</option>
               <option value="adj">Только прилагательные</option>
             </select>
-            <button id="closeFlashcardsBtn" type="button" class="text-xs font-medium text-muted hover:text-ink px-2 py-1">Закрыть</button>
+            <button id="closeFlashcardsBtn" type="button" class="text-xs font-medium text-muted hover:text-ink px-2.5 py-1 rounded-lg hover:bg-sand transition">Закрыть</button>
           </div>
         </div>
         <div class="max-w-md mx-auto" style="perspective: 1000px;">
-          <div id="flashcardInner" class="flashcard-inner relative h-52 w-full cursor-pointer">
-            <div class="flashcard-face absolute inset-0 rounded-2xl bg-cream border-2 border-sandDark flex flex-col items-center justify-center p-6 text-center shadow-sm">
+          <div id="flashcardInner" class="flashcard-inner relative h-56 w-full cursor-pointer">
+            <div class="flashcard-face absolute inset-0 rounded-2xl bg-cream border-2 border-sandDark flex flex-col items-center justify-center p-5 text-center shadow-sm overflow-y-auto">
               <div id="fcCategory" class="text-[11px] font-semibold text-tealBrand uppercase tracking-wider mb-1">Еда</div>
-              <div id="fcFront" class="text-3xl font-extrabold text-ink">el pollo</div>
+              <div id="fcFront" class="text-2xl sm:text-3xl font-extrabold text-ink leading-snug break-words">el pollo</div>
               <div id="fcTranscr" class="text-xs text-muted mt-1 font-mono"></div>
               <div class="text-[11px] text-muted mt-3">Нажмите, чтобы увидеть перевод</div>
             </div>
-            <div class="flashcard-face flashcard-back absolute inset-0 rounded-2xl bg-tealBrand text-white flex flex-col items-center justify-center p-6 text-center shadow-sm">
-              <div id="fcBack" class="text-3xl font-extrabold">курица</div>
-              <div id="fcHint" class="text-sm text-white/80 mt-2"></div>
+            <div class="flashcard-face flashcard-back absolute inset-0 rounded-2xl bg-tealBrand text-white flex flex-col items-center justify-center p-5 text-center shadow-sm overflow-y-auto">
+              <div id="fcBack" class="text-2xl sm:text-3xl font-extrabold leading-snug break-words">курица</div>
+              <div id="fcHint" class="text-xs sm:text-sm text-white/85 mt-2 leading-relaxed"></div>
             </div>
           </div>
         </div>
@@ -562,6 +594,9 @@
       </div>
 
       <div id="dictList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div id="dictLoadMoreWrap" class="hidden text-center pt-2">
+        <button id="dictLoadMoreBtn" type="button" class="px-5 py-2.5 rounded-full border border-sandDark bg-white text-sm font-semibold text-ink hover:border-tealBrand transition">Показать ещё</button>
+      </div>
     </section>
 
     <!-- ==================== TAB: MISTAKES ==================== -->
@@ -663,7 +698,8 @@
         <p><strong>🧱 Сборка RU→ES / 🔄 Перевод ES→RU</strong> — можно выбирать режим <em>Карточки</em> или <em>Ввод с клавиатуры</em>. Карточки приведены к нижнему регистру без точек, чтобы заглавные буквы не выдавали лишние слова.</p>
         <p><strong>⚡ Глаголы</strong> — выбор формы, ручной ввод и игра на соответствие пар. Включены 15 главных неправильных, правильные -AR/-ER/-IR и возвратные глаголы.</p>
         <p><strong>🎨 Цвета и прилагательные</strong> — визуальный подбор цвета с согласованием рода и числа, упражнения на исключения (<em>el agua fría, el problema</em>) и антонимы.</p>
-        <p><strong>🔢 Числа и время</strong> — ручной ввод чисел (0–1000) и интерактивные часы <em>La hora</em> с проверкой нескольких допустимых записей.</p>
+        <p><strong>🔢 Числа, время и слух</strong> — ручной ввод чисел (0–1000), интерактивные часы <em>La hora</em> с проверкой нескольких допустимых записей и тренажёр <em>🎧 Ответы на слух</em> с живыми фразами Испании и выбором скорости речи.</p>
+        <p><strong>📚 Словарь и SRS</strong> — поиск, избранное, свои слова и флеш-карточки с интервальным повторением.</p>
       </div>
       <div class="flex justify-end pt-2">
         <button data-close-modal="howToPlayModal" type="button" class="px-5 py-2 rounded-full bg-tealBrand text-white font-semibold text-sm hover:bg-tealHover transition">Понятно!</button>
@@ -755,14 +791,28 @@
       customWords: [],
     };
 
+    function sanitizeState(parsed) {
+      const base = JSON.parse(JSON.stringify(defaultState));
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return base;
+      const st = Object.assign(base, parsed);
+      if (!Array.isArray(st.masteredBuild)) st.masteredBuild = [];
+      if (!Array.isArray(st.masteredTranslate)) st.masteredTranslate = [];
+      if (!Array.isArray(st.favWords)) st.favWords = [];
+      if (!Array.isArray(st.customWords)) st.customWords = [];
+      if (!st.dailyLog || typeof st.dailyLog !== 'object' || Array.isArray(st.dailyLog)) st.dailyLog = {};
+      if (!st.levelStats || typeof st.levelStats !== 'object' || Array.isArray(st.levelStats)) st.levelStats = {};
+      if (!st.topicStats || typeof st.topicStats !== 'object' || Array.isArray(st.topicStats)) st.topicStats = {};
+      if (!st.mistakes || typeof st.mistakes !== 'object' || Array.isArray(st.mistakes)) st.mistakes = {};
+      if (!st.srs || typeof st.srs !== 'object' || Array.isArray(st.srs)) st.srs = {};
+      if (!['numbers', 'time', 'listen'].includes(st.topicSub)) st.topicSub = 'numbers';
+      return st;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(defaultState));
-        const st = Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
-        if (!Array.isArray(st.masteredBuild)) st.masteredBuild = [];
-        if (!Array.isArray(st.masteredTranslate)) st.masteredTranslate = [];
-        return st;
+        return sanitizeState(JSON.parse(raw));
       } catch (e) {
         return JSON.parse(JSON.stringify(defaultState));
       }
@@ -2142,6 +2192,14 @@
     ];
 
     // ==================== 12. HELPERS ====================
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
     function showToast(msg) {
       const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden');
       clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2300);
@@ -2152,13 +2210,32 @@
     function normAns(str) { return str.trim().replace(/\s+/g, ' ').replace(/[¿¡.,!?;:()]/g, '').toLowerCase(); }
     function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+    let cachedEsVoice = null;
+    function refreshEsVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      cachedEsVoice =
+        voices.find(v => v.lang.toLowerCase() === 'es-es' && /google|natural|helena|laura|pablo|monica|jorge/i.test(v.name)) ||
+        voices.find(v => v.lang.toLowerCase().startsWith('es-es')) ||
+        voices.find(v => v.lang.toLowerCase().startsWith('es')) ||
+        null;
+      return cachedEsVoice;
+    }
+    if ('speechSynthesis' in window) {
+      refreshEsVoice();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = refreshEsVoice;
+      }
+    }
+
     function speakText(text, rate = 1.0) {
       if (!('speechSynthesis' in window)) { showToast('Озвучка не поддерживается браузером'); return; }
       try {
+        const cleanSpoken = String(text || '').replace(/\s*\/\s*/g, ', ').trim();
+        if (!cleanSpoken) return;
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text); u.lang = 'es-ES'; u.rate = rate;
-        const voices = window.speechSynthesis.getVoices();
-        const match = voices.find(v => v.lang.toLowerCase().startsWith('es-es')) || voices.find(v => v.lang.toLowerCase().startsWith('es'));
+        const u = new SpeechSynthesisUtterance(cleanSpoken); u.lang = 'es-ES'; u.rate = rate;
+        const match = cachedEsVoice || refreshEsVoice();
         if (match) u.voice = match;
         window.speechSynthesis.speak(u);
       } catch (e) {}
@@ -2237,7 +2314,7 @@
       saber: { es: 'la respuesta', ru: 'ответ' },
       conocer: { es: 'Madrid', ru: 'Мадрид' },
       ver: { es: 'la película', ru: 'фильм' },
-      poner: { es: 'la mesa', ru: 'на стол' },
+      poner: { es: 'el libro en la mesa', ru: 'книгу на стол' },
       hablar: { es: 'español bien', ru: 'по-испански хорошо' },
       trabajar: { es: 'en una oficina', ru: 'в офисе' },
       estudiar: { es: 'todos los días', ru: 'каждый день' },
@@ -2301,7 +2378,7 @@
       irse: { es: 'ahora', ru: 'сейчас' },
       quedar: { es: 'en el centro', ru: 'в центре' },
       dejar: { es: 'la llave aquí', ru: 'ключ здесь' },
-      echar: { es: 'una mano', ru: 'помощь (помогаю)' },
+      echar: { es: 'agua en el vaso', ru: 'воду в стакан' },
       tardar: { es: 'diez minutos', ru: 'десять минут' },
       faltar: { es: 'una copia', ru: 'одна копия' },
       parecer: { es: 'una buena idea', ru: 'хорошей идеей' },
@@ -2311,6 +2388,37 @@
       funcionar: { es: 'muy bien', ru: 'очень хорошо' },
       olvidar: { es: 'el nombre', ru: 'имя' },
       importar: { es: 'mucho', ru: 'сильно' },
+    };
+
+    const VERB_CUSTOM_PRACTICE = {
+      faltar: [
+        { es: 'Falta una fotocopia del pasaporte.', ru: 'Не хватает фотокопии паспорта.' },
+        { es: 'Me falta un documento importante.', ru: 'Мне не хватает одного важного документа.' },
+        { es: 'Faltan diez minutos para la cita.', ru: 'До приёма осталось десять минут.' },
+        { es: 'Falta un tenedor en la mesa.', ru: 'На столе не хватает вилки.' },
+        { es: 'No nos falta nada hoy.', ru: 'Нам сегодня всего хватает.' },
+      ],
+      funcionar: [
+        { es: 'El wifi funciona muy bien aquí.', ru: 'Вай-фай здесь работает очень хорошо.' },
+        { es: 'La caldera no funciona hoy.', ru: 'Котёл сегодня не работает.' },
+        { es: 'El ascensor funciona otra vez.', ru: 'Лифт снова работает.' },
+        { es: 'No funciona el pago sin contacto.', ru: 'Бесконтактная оплата не работает.' },
+        { es: 'Tu tarjeta funciona en este cajero.', ru: 'Твоя карта работает в этом банкомате.' },
+      ],
+      parecer: [
+        { es: 'Me parece una buena idea.', ru: 'Мне кажется, это хорошая идея.' },
+        { es: '¿Qué te parece este piso?', ru: 'Как тебе эта квартира?' },
+        { es: 'El precio me parece justo.', ru: 'Цена кажется мне справедливой.' },
+        { es: 'Nos parece muy fácil.', ru: 'Нам это кажется очень лёгким.' },
+        { es: 'Hoy parece que va a llover.', ru: 'Сегодня, кажется, пойдёт дождь.' },
+      ],
+      importar: [
+        { es: 'No importa, no pasa nada.', ru: 'Не важно, ничего страшного.' },
+        { es: '¿Te importa hablar más despacio?', ru: 'Ты не против говорить помедленнее?' },
+        { es: 'Me importa mucho este proyecto.', ru: 'Мне очень важен этот проект.' },
+        { es: 'No me importa esperar un poco.', ru: 'Я не против немного подождать.' },
+        { es: '¿Le importa repetir la dirección?', ru: 'Вы не против повторить адрес?' },
+      ],
     };
 
     function getAdjFormsForWord(base) {
@@ -2383,6 +2491,22 @@
         const tokens = Array.from(new Set([v.inf, ...Object.values(v.forms).map(f => f.split(' ').pop())]));
         const re = new RegExp(`(^|[^a-zñáéíóúü])(${tokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})($|[^a-zñáéíóúü])`, 'i');
         SENTENCE_BANK.filter(s => re.test(s.es)).slice(0, 8).forEach(addItem);
+
+        // Use natural custom templates for impersonal/idiomatic verbs
+        if (VERB_CUSTOM_PRACTICE[v.inf]) {
+          VERB_CUSTOM_PRACTICE[v.inf].forEach((c, idx) => {
+            addItem({
+              id: `wp_vc_${v.inf}_${idx}`,
+              level: 'A1',
+              topic: `Глагол: ${v.inf}`,
+              es: c.es,
+              ru: c.ru,
+              exp: `Глагол «${v.inf}» (${v.ru}). ${v.note}`,
+              smartDist: ['es', 'está', 'hay'],
+            });
+          });
+          return items;
+        }
 
         // Top up to at least 5 with clean, natural Presente sentences using VERB_CTX
         const ctx = VERB_CTX[v.inf] || { es: 'hoy', ru: 'сегодня' };
@@ -2512,7 +2636,15 @@
       const total = session.items.length;
       document.getElementById('roundLabel').textContent = `Раунд ${Math.min(session.index + 1, total)} из ${total}`;
       document.getElementById('correctCountLabel').textContent = String(session.correct);
-      document.getElementById('sessionModeBadge').textContent = session.mode === 'mistakes' ? 'Работа над ошибками' : (session.isToRussian ? `Перевод ES→RU · ${session.currentItem.level}` : `Сборка RU→ES · ${session.currentItem.level}`);
+      const progEl = document.getElementById('roundProgressBar');
+      if (progEl) {
+        const completed = session.index + (session.checked ? 1 : 0);
+        progEl.style.width = (total ? Math.round((completed / total) * 100) : 0) + '%';
+      }
+      document.getElementById('sessionModeBadge').textContent =
+        session.mode === 'mistakes' ? 'Работа над ошибками'
+        : session.mode === 'word' ? `Отработка: ${session.wordLabel || session.currentItem.topic}`
+        : (session.isToRussian ? `Перевод ES→RU · ${session.currentItem.level}` : `Сборка RU→ES · ${session.currentItem.level}`);
       document.getElementById('promptInstruction').textContent = session.isToRussian ? 'Переведите на русский язык' : 'Переведите на испанский язык';
       document.getElementById('topicTag').textContent = session.currentItem.topic;
       document.getElementById('promptText').textContent = session.isToRussian ? session.esText : session.ruText;
@@ -2619,13 +2751,18 @@
 
       const fb = document.getElementById('feedbackBox');
       fb.classList.remove('hidden');
-      fb.className = ok ? 'rounded-2xl p-4 sm:p-5 space-y-2.5 border border-good/25 bg-goodBg' : 'rounded-2xl p-4 sm:p-5 space-y-3 border border-bad/25 bg-badBg';
+      fb.className = ok ? 'feedback-enter rounded-2xl p-4 sm:p-5 space-y-2.5 border border-good/25 bg-goodBg' : 'feedback-enter rounded-2xl p-4 sm:p-5 space-y-3 border border-bad/25 bg-badBg';
+      if (!ok && !isTyping) {
+        const dz = document.getElementById('dropZone');
+        dz.classList.remove('shake-wrong'); void dz.offsetWidth; dz.classList.add('shake-wrong');
+      }
+      const safeUserText = escapeHtml(userText);
       const wordBreak = tokenize(session.esText).map(w => {
         const tr = GLOSSARY[cleanWord(w)] || '';
-        return tr ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 border border-sandDark/60 text-xs"><strong>${w}</strong> <span class="text-muted">— ${tr}</span></span>` : '';
+        return tr ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 border border-sandDark/60 text-xs"><strong>${escapeHtml(w)}</strong> <span class="text-muted">— ${escapeHtml(tr)}</span></span>` : '';
       }).filter(Boolean).join(' ');
-      const altNote = (!session.isToRussian && session.acceptList.length > 1) ? `<div class="text-xs text-muted mt-1">Также верно: <strong class="text-ink">${session.acceptList.slice(1).join(' / ')}</strong></div>` : '';
-      const accentNote = accentSoftMatch ? `<div class="text-xs text-amber-800 font-medium">Зачтено, но обратите внимание на знаки ударения (tilde): <strong>${session.targetText}</strong></div>` : '';
+      const altNote = (!session.isToRussian && session.acceptList.length > 1) ? `<div class="text-xs text-muted mt-1">Также верно: <strong class="text-ink">${escapeHtml(session.acceptList.slice(1).join(' / '))}</strong></div>` : '';
+      const accentNote = accentSoftMatch ? `<div class="text-xs text-amber-800 font-medium">Зачтено, но обратите внимание на знаки ударения (tilde): <strong>${escapeHtml(session.targetText)}</strong></div>` : '';
       const diagNote = !ok ? buildErrorDiagnosis(userText, session.targetText, session.isToRussian) : '';
       fb.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2633,8 +2770,8 @@
           <button type="button" id="fbSpeakBtn" class="px-3 py-1 rounded-full bg-white border border-sandDark text-xs font-medium text-ink hover:border-tealBrand transition">🔊 Прослушать</button>
         </div>
         ${accentNote}
-        ${!ok ? `<div class="text-sm space-y-1"><div><span class="text-bad font-semibold">Ваш ответ:</span> <span class="line-through">${userText}</span></div><div><span class="text-good font-semibold">Правильно:</span> <strong class="text-base">${session.targetText}</strong></div>${diagNote ? `<div class="text-xs text-bad/90 bg-white/60 rounded-lg px-2.5 py-1.5 border border-bad/15">${diagNote}</div>` : ''}</div>` : ''}
-        <div class="text-sm text-ink leading-relaxed bg-white/70 rounded-xl p-3 border border-sandDark/50"><span class="font-semibold text-tealBrand">Правило:</span> ${session.currentItem.exp}${altNote}</div>
+        ${!ok ? `<div class="text-sm space-y-1"><div><span class="text-bad font-semibold">Ваш ответ:</span> <span class="line-through">${safeUserText}</span></div><div><span class="text-good font-semibold">Правильно:</span> <strong class="text-base">${escapeHtml(session.targetText)}</strong></div>${diagNote ? `<div class="text-xs text-bad/90 bg-white/60 rounded-lg px-2.5 py-1.5 border border-bad/15">${diagNote}</div>` : ''}</div>` : ''}
+        <div class="text-sm text-ink leading-relaxed bg-white/70 rounded-xl p-3 border border-sandDark/50"><span class="font-semibold text-tealBrand">Правило:</span> ${escapeHtml(session.currentItem.exp)}${altNote}</div>
         ${wordBreak ? `<div class="flex flex-wrap gap-1.5">${wordBreak}</div>` : ''}
       `;
       document.getElementById('fbSpeakBtn').addEventListener('click', () => speakText(session.esText, 0.95));
@@ -2667,7 +2804,7 @@
       if (uSorted === tSorted && uStr !== tStr) {
         const diffIdx = u.findIndex((w, idx) => w !== t[idx]);
         if (diffIdx !== -1) {
-          return `<strong>Порядок слов:</strong> все слова выбраны верно, но начиная с позиции ${diffIdx + 1} стоит «${u[diffIdx]}» вместо «${t[diffIdx]}».`;
+          return `<strong>Порядок слов:</strong> все слова выбраны верно, но начиная с позиции ${diffIdx + 1} стоит «${escapeHtml(u[diffIdx])}» вместо «${escapeHtml(t[diffIdx])}».`;
         }
         return '<strong>Порядок слов:</strong> все слова выбраны верно, но их нужно переставить.';
       }
@@ -2678,11 +2815,11 @@
       const missing = [], extra = [];
       for (const [w, cnt] of tMap.entries()) {
         const diff = cnt - (uMap.get(w) || 0);
-        for (let k = 0; k < diff; k++) missing.push(w);
+        for (let k = 0; k < diff; k++) missing.push(escapeHtml(w));
       }
       for (const [w, cnt] of uMap.entries()) {
         const diff = cnt - (tMap.get(w) || 0);
-        for (let k = 0; k < diff; k++) extra.push(w);
+        for (let k = 0; k < diff; k++) extra.push(escapeHtml(w));
       }
       const parts = [];
       if (extra.length && extra.length <= 3) parts.push(`лишнее: «${extra.join('», «')}»`);
@@ -3024,7 +3161,7 @@
       const item = LISTEN_REPLIES[Math.floor(Math.random() * LISTEN_REPLIES.length)];
       listenState.current = item;
       document.getElementById('listenContextBadge').textContent = item.ctx;
-      document.getElementById('listenScoreBadge').textContent = `Верно: ${listenState.solved} / ${listenState.total}`;
+      document.getElementById('topicDrillScore').textContent = `Верно: ${listenState.solved} / ${listenState.total}`;
       document.getElementById('listenFeedbackBox').classList.add('hidden');
       document.getElementById('listenNextBtn').classList.add('hidden');
       const others = shuffle(LISTEN_REPLIES.filter(x => x.es !== item.es)).slice(0, 3);
@@ -3045,15 +3182,15 @@
       const ok = opt.es === listenState.current.es;
       if (ok) listenState.solved += 1;
       recordAnswer(ok, null, 'Ответы на слух', 12);
-      document.getElementById('listenScoreBadge').textContent = `Верно: ${listenState.solved} / ${listenState.total}`;
+      document.getElementById('topicDrillScore').textContent = `Верно: ${listenState.solved} / ${listenState.total}`;
       document.querySelectorAll('#listenOptionsGrid button').forEach(x => {
         x.disabled = true;
         if (x.dataset.es === listenState.current.es) x.className = 'text-left p-4 rounded-2xl border-2 border-good bg-goodBg text-good font-semibold text-sm sm:text-base';
         else if (x === btn && !ok) x.className = 'text-left p-4 rounded-2xl border-2 border-bad bg-badBg text-bad font-medium text-sm sm:text-base line-through';
       });
       const fb = document.getElementById('listenFeedbackBox'); fb.classList.remove('hidden');
-      fb.className = ok ? 'rounded-2xl p-4 border border-good/25 bg-goodBg text-sm space-y-1.5' : 'rounded-2xl p-4 border border-bad/25 bg-badBg text-sm space-y-1.5';
-      fb.innerHTML = `<div class="font-bold ${ok ? 'text-good' : 'text-bad'}">${ok ? '✓ Верно!' : '✗ Не совсем'}</div><div><strong>Сказали:</strong> ${listenState.current.es}</div><div class="text-ink">${listenState.current.ru}</div><div class="text-xs text-muted">${listenState.current.note}</div>`;
+      fb.className = ok ? 'feedback-enter rounded-2xl p-4 border border-good/25 bg-goodBg text-sm space-y-1.5' : 'feedback-enter rounded-2xl p-4 border border-bad/25 bg-badBg text-sm space-y-1.5';
+      fb.innerHTML = `<div class="font-bold ${ok ? 'text-good' : 'text-bad'}">${ok ? '✓ Верно!' : '✗ Не совсем'}</div><div><strong>Сказали:</strong> ${escapeHtml(listenState.current.es)}</div><div class="text-ink">${escapeHtml(listenState.current.ru)}</div><div class="text-xs text-muted">${escapeHtml(listenState.current.note)}</div>`;
       document.getElementById('listenNextBtn').classList.remove('hidden');
     }
 
@@ -3079,8 +3216,10 @@
       });
     }
 
+    let dictPageLimit = 60;
     function getAllDictWords() { return [...state.customWords, ...BASE_DICT]; }
-    function renderDictionary() {
+    function renderDictionary(resetLimit = false) {
+      if (resetLimit) dictPageLimit = 60;
       const search = document.getElementById('dictSearch').value.trim().toLowerCase();
       const cat = document.getElementById('dictCategory').value;
       const status = document.getElementById('dictStatus').value;
@@ -3089,24 +3228,44 @@
         if (cat !== 'all' && w.cat !== cat) return false;
         if (status === 'fav' && !favSet.has(w.id)) return false;
         if (status === 'custom' && !w.custom) return false;
-        if (search && !`${w.es} ${w.ru} ${w.cat}`.toLowerCase().includes(search)) return false;
+        if (search && !`${w.es} ${w.ru} ${w.cat} ${w.note || ''}`.toLowerCase().includes(search)) return false;
         return true;
       });
+      const shown = list.slice(0, dictPageLimit);
       document.getElementById('dictCountLabel').textContent = `Найдено: ${list.length}`;
       const el = document.getElementById('dictList'); el.innerHTML = '';
-      if (!list.length) { el.innerHTML = `<div class="col-span-full text-center py-10 text-muted text-sm bg-white rounded-2xl border border-sandDark">Ничего не найдено.</div>`; return; }
-      list.slice(0, 1000).forEach(w => {
+      const loadMoreWrap = document.getElementById('dictLoadMoreWrap');
+      if (!list.length) {
+        el.innerHTML = `<div class="col-span-full text-center py-10 text-muted text-sm bg-white rounded-2xl border border-sandDark">Ничего не найдено.</div>`;
+        if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
+        return;
+      }
+      shown.forEach(w => {
         const isFav = favSet.has(w.id);
         const canPractice = (w.cat === 'Глаголы' || w.cat === 'Прилагательные' || w.cat === 'Цвета' || (w.cat && w.cat.startsWith('Переезд:')));
         const card = document.createElement('div');
         card.className = 'bg-white rounded-2xl border border-sandDark p-4 flex flex-col justify-between gap-2 hover:border-tealBrand/60 transition';
-        card.innerHTML = `<div class="flex items-start justify-between gap-2"><div class="min-w-0 ${canPractice ? 'cursor-pointer group' : ''}" ${canPractice ? 'data-practice-title title="Нажмите, чтобы отработать фразы с этим словом"' : ''}><div class="text-base font-bold text-ink break-words ${canPractice ? 'group-hover:text-tealBrand transition' : ''}">${w.es}</div>${w.trans ? `<div class="text-[11px] font-mono text-muted">${w.trans}</div>` : ''}<div class="text-sm text-tealBrand font-medium">${w.ru}</div></div><div class="flex items-center gap-1 shrink-0"><button data-speak-word type="button" class="w-8 h-8 rounded-lg hover:bg-sand flex items-center justify-center text-tealBrand" title="Озвучить">🔊</button><button data-fav-word type="button" class="w-8 h-8 rounded-lg hover:bg-sand flex items-center justify-center text-lg ${isFav ? 'text-amber-500' : 'text-sandDark'}" title="В избранное">${isFav ? '★' : '☆'}</button></div></div><div class="flex items-center justify-between gap-2 text-[11px] text-muted pt-1.5 border-t border-sand/70"><span class="truncate">${w.cat}${w.note ? ' · ' + w.note : ''}</span>${canPractice ? '<button data-practice-word type="button" class="shrink-0 px-2.5 py-1 rounded-full bg-tealSoft text-tealBrand font-semibold hover:bg-tealBrand hover:text-white transition">Отработать ▸</button>' : (w.custom ? '<span>Моё слово</span>' : '')}</div>`;
+        const safeEs = escapeHtml(w.es);
+        const safeRu = escapeHtml(w.ru);
+        const safeTrans = escapeHtml(w.trans || '');
+        const safeCat = escapeHtml(w.cat || '');
+        const safeNote = escapeHtml(w.note || '');
+        card.innerHTML = `<div class="flex items-start justify-between gap-2"><div class="min-w-0 ${canPractice ? 'cursor-pointer group' : ''}" ${canPractice ? 'data-practice-title title="Нажмите, чтобы отработать фразы с этим словом"' : ''}><div class="text-base font-bold text-ink break-words ${canPractice ? 'group-hover:text-tealBrand transition' : ''}">${safeEs}</div>${safeTrans ? `<div class="text-[11px] font-mono text-muted">${safeTrans}</div>` : ''}<div class="text-sm text-tealBrand font-medium break-words">${safeRu}</div></div><div class="flex items-center gap-0.5 shrink-0"><button data-speak-word type="button" class="w-8 h-8 rounded-lg hover:bg-sand flex items-center justify-center text-tealBrand" title="Озвучить">🔊</button><button data-fav-word type="button" class="w-8 h-8 rounded-lg hover:bg-sand flex items-center justify-center text-lg ${isFav ? 'text-amber-500' : 'text-muted/50 hover:text-amber-500'}" title="В избранное">${isFav ? '★' : '☆'}</button>${w.custom ? '<button data-del-word type="button" class="w-8 h-8 rounded-lg hover:bg-badBg flex items-center justify-center text-xs text-muted hover:text-bad" title="Удалить слово">✕</button>' : ''}</div></div><div class="flex items-center justify-between gap-2 text-[11px] text-muted pt-1.5 border-t border-sand/70"><span class="truncate" title="${safeCat}${safeNote ? ' · ' + safeNote : ''}">${safeCat}${safeNote ? ' · ' + safeNote : ''}</span>${canPractice ? '<button data-practice-word type="button" class="shrink-0 px-2.5 py-1 rounded-full bg-tealSoft text-tealBrand font-semibold hover:bg-tealBrand hover:text-white transition">Отработать ▸</button>' : (w.custom ? '<span class="shrink-0">Моё слово</span>' : '')}</div>`;
         card.querySelector('[data-speak-word]').addEventListener('click', () => speakText(w.es, 0.9));
         card.querySelector('[data-fav-word]').addEventListener('click', () => {
           if (favSet.has(w.id)) state.favWords = state.favWords.filter(id => id !== w.id);
           else state.favWords.push(w.id);
-          saveState(); renderDictionary();
+          saveState(); renderDictionary(false);
         });
+        if (w.custom) {
+          const delBtn = card.querySelector('[data-del-word]');
+          if (delBtn) delBtn.addEventListener('click', () => {
+            state.customWords = state.customWords.filter(x => x.id !== w.id);
+            state.favWords = state.favWords.filter(id => id !== w.id);
+            if (state.srs) delete state.srs[w.id];
+            saveState(); renderDictionary(false); showToast('Слово удалено');
+          });
+        }
         if (canPractice) {
           const pBtn = card.querySelector('[data-practice-word]');
           const pTitle = card.querySelector('[data-practice-title]');
@@ -3115,6 +3274,13 @@
         }
         el.appendChild(card);
       });
+      if (loadMoreWrap) {
+        const remaining = list.length - shown.length;
+        loadMoreWrap.classList.toggle('hidden', remaining <= 0);
+        if (remaining > 0) {
+          document.getElementById('dictLoadMoreBtn').textContent = `Показать ещё (${Math.min(60, remaining)} из ${remaining})`;
+        }
+      }
     }
 
     let fcState = { list: [], idx: 0, flipped: false };
@@ -3155,9 +3321,13 @@
       const infoEl = document.getElementById('fcSrsInfo');
       if (infoEl) infoEl.textContent = srsRec ? `Интервал: ${srsRec.interval} дн.` : 'Новое слово';
       document.getElementById('fcCategory').textContent = w.cat;
-      document.getElementById('fcFront').textContent = w.es;
+      const frontEl = document.getElementById('fcFront');
+      frontEl.textContent = w.es;
+      frontEl.className = (w.es && w.es.length > 26) ? 'text-lg sm:text-xl font-extrabold text-ink leading-snug break-words' : 'text-2xl sm:text-3xl font-extrabold text-ink leading-snug break-words';
       document.getElementById('fcTranscr').textContent = w.trans || '';
-      document.getElementById('fcBack').textContent = w.ru;
+      const backEl = document.getElementById('fcBack');
+      backEl.textContent = w.ru;
+      backEl.className = (w.ru && w.ru.length > 26) ? 'text-lg sm:text-xl font-extrabold leading-snug break-words' : 'text-2xl sm:text-3xl font-extrabold leading-snug break-words';
       document.getElementById('fcHint').textContent = w.note || '';
       document.getElementById('flashcardInner').classList.toggle('flipped', fcState.flipped);
     }
@@ -3168,9 +3338,11 @@
       const el = document.getElementById('mistakesList'); el.innerHTML = '';
       if (!items.length) { el.innerHTML = `<div class="bg-white rounded-2xl border border-sandDark p-10 text-center space-y-2"><div class="text-3xl">✨</div><div class="font-bold text-ink">Ошибок пока нет!</div></div>`; return; }
       items.sort((a, b) => b[1].count - a[1].count).forEach(([id, m]) => {
+        if (!m || !m.sentenceData) return;
         const card = document.createElement('div');
         card.className = 'bg-white rounded-2xl border border-sandDark p-4 sm:p-5 space-y-2';
-        card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full bg-badBg text-bad text-xs font-bold">Ошибок: ${m.count}</span><span class="px-2 py-0.5 rounded-full bg-sand text-ink text-xs font-medium">${m.sentenceData.level} · ${m.modeLabel || 'RU→ES'} · ${m.sentenceData.topic}</span></div><button data-remove-mistake type="button" class="text-xs text-muted hover:text-bad">Убрать</button></div><div class="text-sm text-muted">${m.modeLabel === 'ES→RU' ? m.sentenceData.es : m.sentenceData.ru}</div><div class="text-base font-bold text-good">${m.correctText || m.sentenceData.es}</div><div class="text-xs text-bad line-through">Ваш ответ: ${m.lastWrong}</div><div class="text-xs text-ink bg-cream rounded-xl p-3 border border-sandDark/50">${m.sentenceData.exp}</div>`;
+        card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 flex-wrap"><span class="px-2 py-0.5 rounded-full bg-badBg text-bad text-xs font-bold">Ошибок: ${m.count}</span><span class="px-2 py-0.5 rounded-full bg-sand text-ink text-xs font-medium">${escapeHtml(m.sentenceData.level)} · ${escapeHtml(m.modeLabel || 'RU→ES')} · ${escapeHtml(m.sentenceData.topic)}</span></div><div class="flex items-center gap-2"><button data-speak-mistake type="button" class="px-2.5 py-1 rounded-full border border-sandDark bg-cream text-xs font-medium text-ink hover:border-tealBrand transition" title="Озвучить">🔊</button><button data-remove-mistake type="button" class="text-xs text-muted hover:text-bad">Убрать</button></div></div><div class="text-sm text-muted">${escapeHtml(m.modeLabel === 'ES→RU' ? m.sentenceData.es : m.sentenceData.ru)}</div><div class="text-base font-bold text-good">${escapeHtml(m.correctText || m.sentenceData.es)}</div><div class="text-xs text-bad line-through">Ваш ответ: ${escapeHtml(m.lastWrong)}</div><div class="text-xs text-ink bg-cream rounded-xl p-3 border border-sandDark/50">${escapeHtml(m.sentenceData.exp)}</div>`;
+        card.querySelector('[data-speak-mistake]').addEventListener('click', () => speakText(m.sentenceData.es, 0.92));
         card.querySelector('[data-remove-mistake]').addEventListener('click', () => { delete state.mistakes[id]; saveState(); updateHeaderBadges(); renderMistakes(); });
         el.appendChild(card);
       });
@@ -3214,24 +3386,29 @@
         counts.push((state.dailyLog[k] && state.dailyLog[k].solved) || 0);
       }
       if (activityChartInst) activityChartInst.destroy();
-      activityChartInst = new Chart(document.getElementById('activityChart'), { type: 'bar', data: { labels: days, datasets: [{ label: 'Выполнено', data: counts, backgroundColor: '#0F6B6B', borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
+      activityChartInst = new Chart(document.getElementById('activityChart'), { type: 'bar', data: { labels: days, datasets: [{ label: 'Выполнено', data: counts, backgroundColor: '#0F6B6B', borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, suggestedMax: 5, ticks: { precision: 0, stepSize: 1 } } } } });
       if (levelsChartInst) levelsChartInst.destroy();
-      levelsChartInst = new Chart(document.getElementById('levelsChart'), { type: 'bar', data: { labels: LEVELS.map(l => l.short), datasets: [{ label: 'Точность %', data: LEVELS.map(l => { const s = state.levelStats[l.id]; return s && s.solved ? Math.round((s.correct / s.solved) * 100) : 0; }), backgroundColor: LEVELS.map(l => l.color), borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } } });
+      levelsChartInst = new Chart(document.getElementById('levelsChart'), { type: 'bar', data: { labels: LEVELS.map(l => l.short), datasets: [{ label: 'Точность %', data: LEVELS.map(l => { const s = state.levelStats[l.id]; return s && s.solved ? Math.round((s.correct / s.solved) * 100) : 0; }), backgroundColor: LEVELS.map(l => l.color), borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, ticks: { stepSize: 20 } } } } });
     }
 
     // ==================== 16. UI SYNC ====================
     function applyTrainerModeUI() {
       const m = state.trainerMode;
       document.querySelectorAll('.mode-btn').forEach(b => {
-        b.className = b.dataset.mode === m
+        const active = b.dataset.mode === m;
+        b.className = active
           ? 'mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border border-tealBrand bg-tealBrand text-white shadow-sm transition'
           : 'mode-btn shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border border-sandDark bg-white text-ink hover:border-tealBrand transition';
+        b.setAttribute('aria-selected', String(active));
+        if (active && b.scrollIntoView) b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
       });
       const isBuilder = (m === 'build' || m === 'translate');
       document.getElementById('panel-builder').classList.toggle('hidden', !isBuilder);
       document.getElementById('panel-verbs').classList.toggle('hidden', m !== 'verbs');
       document.getElementById('panel-adj').classList.toggle('hidden', m !== 'adj');
       document.getElementById('panel-topics').classList.toggle('hidden', m !== 'topics');
+      const sepEl = document.getElementById('howToPlaySep');
+      if (sepEl) sepEl.classList.toggle('hidden', !isBuilder);
       document.getElementById('levelSelectWrap').classList.toggle('hidden', !isBuilder);
       document.getElementById('roundLenWrap').classList.toggle('hidden', !isBuilder);
       document.getElementById('builderQuickToggles').classList.toggle('hidden', !isBuilder);
@@ -3250,7 +3427,7 @@
         if (state.adjSub === 'colors') loadColorDrill(); else if (state.adjSub === 'agree') loadAdjAgree(); else loadAdjAntonyms();
       }
       if (m === 'topics') {
-        document.querySelectorAll('.topic-sub-btn').forEach(b => b.className = b.dataset.topicSub === state.topicSub ? 'topic-sub-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-tealBrand text-white shadow-sm transition' : 'topic-sub-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-ink transition');
+        document.querySelectorAll('.topic-sub-btn').forEach(b => b.className = b.dataset.topicSub === state.topicSub ? 'topic-sub-btn whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-tealBrand text-white shadow-sm transition' : 'topic-sub-btn whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-ink transition');
         document.getElementById('numbersDrillPanel').classList.toggle('hidden', state.topicSub !== 'numbers');
         document.getElementById('timeDrillPanel').classList.toggle('hidden', state.topicSub !== 'time');
         document.getElementById('listenDrillPanel').classList.toggle('hidden', state.topicSub !== 'listen');
@@ -3279,8 +3456,12 @@
       state.activeTab = tab;
       document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
       document.getElementById('view-' + tab).classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(b => b.className = b.dataset.tab === tab ? 'tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-semibold bg-tealBrand text-white flex items-center gap-1.5' : 'tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium text-muted hover:text-ink hover:bg-sand flex items-center gap-1.5');
-      if (tab === 'levels') renderLevels(); if (tab === 'dictionary') renderDictionary(); if (tab === 'mistakes') renderMistakes(); if (tab === 'grammar') renderGrammar(); if (tab === 'stats') renderStats();
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = active ? 'tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-semibold bg-tealBrand text-white flex items-center gap-1.5' : 'tab-btn nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium text-muted hover:text-ink hover:bg-sand flex items-center gap-1.5';
+        if (active && b.scrollIntoView) b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      });
+      if (tab === 'levels') renderLevels(); if (tab === 'dictionary') renderDictionary(true); if (tab === 'mistakes') renderMistakes(); if (tab === 'grammar') renderGrammar(); if (tab === 'stats') renderStats();
       saveState();
     }
 
@@ -3293,9 +3474,40 @@
       const cats = Array.from(new Set(BASE_DICT.map(w => w.cat))).sort();
       document.getElementById('dictCategory').innerHTML = `<option value="all">Все категории</option><option value="Мои слова">Мои слова</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join('');
 
+      // Populate mini Spanish accent helper bars for verb/color/number inputs
+      const miniAccents = ['á', 'é', 'í', 'ó', 'ú', 'ñ'];
+      document.querySelectorAll('[data-accent-target]').forEach(bar => {
+        const targetId = bar.dataset.accentTarget;
+        bar.innerHTML = '';
+        miniAccents.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1 rounded-lg bg-sand hover:bg-tealSoft text-xs sm:text-sm font-semibold text-ink transition';
+          btn.textContent = ch;
+          btn.addEventListener('click', () => {
+            const inp = document.getElementById(targetId);
+            if (!inp || inp.disabled) return;
+            const start = inp.selectionStart ?? inp.value.length;
+            const end = inp.selectionEnd ?? inp.value.length;
+            inp.value = inp.value.slice(0, start) + ch + inp.value.slice(end);
+            inp.focus();
+            inp.setSelectionRange(start + 1, start + 1);
+          });
+          bar.appendChild(btn);
+        });
+      });
+
       document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => {
+        const prevMode = state.trainerMode;
         state.trainerMode = btn.dataset.mode; saveState(); applyTrainerModeUI();
-        if (state.trainerMode === 'build' || state.trainerMode === 'translate') { if (session.currentItem) loadCurrentQuestion(); else startNewRound('level'); }
+        if (state.trainerMode === 'build' || state.trainerMode === 'translate') {
+          const directionChanged = session.isToRussian !== (state.trainerMode === 'translate');
+          if (!session.currentItem || (prevMode !== state.trainerMode && directionChanged && session.mode === 'level')) {
+            startNewRound('level');
+          } else if (directionChanged) {
+            loadCurrentQuestion();
+          }
+        }
       }));
       document.querySelectorAll('.verb-sub-btn').forEach(b => b.addEventListener('click', () => { state.verbSub = b.dataset.verbSub; saveState(); applyTrainerModeUI(); }));
       document.querySelectorAll('.adj-sub-btn').forEach(b => b.addEventListener('click', () => { state.adjSub = b.dataset.adjSub; saveState(); applyTrainerModeUI(); }));
@@ -3361,9 +3573,14 @@
       document.getElementById('practiceRoundMistakesBtn').addEventListener('click', () => startNewRound('mistakes', session.roundMistakes));
       document.getElementById('practiceAllMistakesBtn').addEventListener('click', () => { state.trainerMode = 'build'; switchTab('trainer'); applyTrainerModeUI(); startNewRound('mistakes'); });
 
-      document.getElementById('dictSearch').addEventListener('input', renderDictionary);
-      document.getElementById('dictCategory').addEventListener('change', renderDictionary);
-      document.getElementById('dictStatus').addEventListener('change', renderDictionary);
+      let dictSearchTimer = null;
+      document.getElementById('dictSearch').addEventListener('input', () => {
+        clearTimeout(dictSearchTimer);
+        dictSearchTimer = setTimeout(() => renderDictionary(true), 120);
+      });
+      document.getElementById('dictCategory').addEventListener('change', () => renderDictionary(true));
+      document.getElementById('dictStatus').addEventListener('change', () => renderDictionary(true));
+      document.getElementById('dictLoadMoreBtn').addEventListener('click', () => { dictPageLimit += 60; renderDictionary(false); });
       document.getElementById('toggleFlashcardsBtn').addEventListener('click', openFlashcards);
       document.getElementById('closeFlashcardsBtn').addEventListener('click', () => document.getElementById('flashcardsPanel').classList.add('hidden'));
       document.getElementById('fcFilterSelect').addEventListener('change', openFlashcards);
@@ -3375,10 +3592,17 @@
       document.getElementById('fcSrsGood').addEventListener('click', () => rateFlashcardSrs('good'));
       document.getElementById('fcSpeakBtn').addEventListener('click', () => { const w = fcState.list[fcState.idx]; if (w) speakText(w.es, 0.9); });
 
+      const MODAL_IDS = ['howToPlayModal', 'addWordModal', 'resetModal'];
+      function isAnyModalOpen() { return MODAL_IDS.some(id => !document.getElementById(id).classList.contains('hidden')); }
+      function closeAllModals() { MODAL_IDS.forEach(id => document.getElementById(id).classList.add('hidden')); }
       document.getElementById('howToPlayBtn').addEventListener('click', () => document.getElementById('howToPlayModal').classList.remove('hidden'));
-      document.getElementById('openAddWordModalBtn').addEventListener('click', () => document.getElementById('addWordModal').classList.remove('hidden'));
+      document.getElementById('openAddWordModalBtn').addEventListener('click', () => { document.getElementById('addWordModal').classList.remove('hidden'); document.getElementById('newWordEs').focus(); });
       document.getElementById('openResetModalBtn').addEventListener('click', () => document.getElementById('resetModal').classList.remove('hidden'));
       document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => document.getElementById(btn.dataset.closeModal).classList.add('hidden')));
+      MODAL_IDS.forEach(id => {
+        const mEl = document.getElementById(id);
+        mEl.addEventListener('click', e => { if (e.target === mEl) mEl.classList.add('hidden'); });
+      });
 
       document.getElementById('addWordForm').addEventListener('submit', e => {
         e.preventDefault();
@@ -3410,12 +3634,22 @@
       document.getElementById('importProgressInput').addEventListener('change', e => {
         const file = e.target.files[0]; if (!file) return;
         const r = new FileReader();
-        r.onload = () => { try { state = Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(r.result)); saveState(); updateHeaderBadges(); renderStats(); showToast('Прогресс загружен!'); } catch (err) { showToast('Ошибка JSON'); } };
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(r.result);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid');
+            state = sanitizeState(parsed);
+            saveState(); updateHeaderBadges(); updateDailyGoalUI(); renderStats();
+            showToast('Прогресс загружен!');
+          } catch (err) { showToast('Ошибка: некорректный файл JSON'); }
+        };
         r.readAsText(file); e.target.value = '';
       });
 
-      // Bug #14 FIXED: Prevent Enter double-fire on buttons!
+      // Keyboard shortcuts: Escape closes modals, Enter checks/advances across all trainer modes
       document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && isAnyModalOpen()) { e.preventDefault(); closeAllModals(); return; }
+        if (isAnyModalOpen()) return;
         if (state.activeTab !== 'trainer') return;
         if (e.key === 'Enter') {
           if (e.target.tagName === 'BUTTON') return; // button click already handles it!
@@ -3425,8 +3659,17 @@
           if (e.target.id === 'numInput') { e.preventDefault(); if (numState.answered) loadNumberDrill(); else checkNumberDrill(); return; }
           if (e.target.id === 'timeInput') { e.preventDefault(); if (timeState.answered) loadTimeDrill(); else checkTimeDrill(); return; }
           if (state.trainerMode === 'build' || state.trainerMode === 'translate') {
-            if (session.checked) nextQuestion();
-            else if (session.selectedIds.length > 0) checkAnswer();
+            if (session.checked) { e.preventDefault(); nextQuestion(); }
+            else if (session.selectedIds.length > 0) { e.preventDefault(); checkAnswer(); }
+          } else if (state.trainerMode === 'verbs' && state.verbSub !== 'match' && vcState.answered) {
+            e.preventDefault(); loadVerbConj();
+          } else if (state.trainerMode === 'adj') {
+            if (state.adjSub === 'colors' && colorState.answered) { e.preventDefault(); loadColorDrill(); }
+            else if (state.adjSub === 'agree' && adjState.answered) { e.preventDefault(); loadAdjAgree(); }
+          } else if (state.trainerMode === 'topics') {
+            if (state.topicSub === 'numbers' && numState.answered) { e.preventDefault(); loadNumberDrill(); }
+            else if (state.topicSub === 'time' && timeState.answered) { e.preventDefault(); loadTimeDrill(); }
+            else if (state.topicSub === 'listen' && listenState.answered) { e.preventDefault(); loadListenDrill(); if (listenState.current) speakText(listenState.current.es, listenState.rate); }
           }
         } else if (e.key === 'Backspace' && (state.trainerMode === 'build' || state.trainerMode === 'translate') && state.inputStyle === 'chips' && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
           if (!session.checked && session.selectedIds.length > 0) {
