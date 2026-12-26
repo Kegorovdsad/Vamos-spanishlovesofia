@@ -513,6 +513,7 @@
           <div class="text-sm font-semibold text-ink">Флеш-карточки · <span id="fcCounter" class="text-muted font-normal">1 / 10</span></div>
           <div class="flex items-center gap-2">
             <select id="fcFilterSelect" class="bg-cream border border-sandDark rounded-lg px-2.5 py-1 text-xs font-medium text-ink">
+              <option value="due">К повторению (SRS)</option>
               <option value="all">Все слова</option>
               <option value="fav">Только избранные</option>
               <option value="verbs">Только глаголы</option>
@@ -539,6 +540,13 @@
           <button id="fcSpeakBtn" type="button" class="px-4 py-2 rounded-full border border-sandDark bg-white text-sm font-medium hover:border-tealBrand transition">🔊 Озвучить</button>
           <button id="fcFlipBtn" type="button" class="px-4 py-2 rounded-full bg-sand text-ink text-sm font-medium hover:bg-sandDark transition">Перевернуть</button>
           <button id="fcNextBtn" type="button" class="px-5 py-2 rounded-full bg-tealBrand text-white text-sm font-semibold hover:bg-tealHover transition">Следующее →</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-3 border-t border-sand/70">
+          <span class="text-xs text-muted mr-1">Интервальное повторение:</span>
+          <button id="fcSrsAgain" type="button" class="px-3.5 py-1.5 rounded-full bg-badBg border border-bad/30 text-bad text-xs font-semibold hover:opacity-90">Не помню (завтра)</button>
+          <button id="fcSrsHard" type="button" class="px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold hover:opacity-90">Сложно (2–3 дн.)</button>
+          <button id="fcSrsGood" type="button" class="px-3.5 py-1.5 rounded-full bg-goodBg border border-good/30 text-good text-xs font-semibold hover:opacity-90">Знаю (дальше)</button>
+          <span id="fcSrsInfo" class="text-[11px] text-muted ml-1"></span>
         </div>
       </div>
 
@@ -743,6 +751,7 @@
       masteredTranslate: [],
       mistakes: {},
       favWords: [],
+      srs: {},
       customWords: [],
     };
 
@@ -1043,6 +1052,19 @@
       { inf: 'lavarse', ru: 'мыться / умываться', group: 'reflexive', forms: { yo: 'me lavo', tu: 'te lavas', el: 'se lava', nos: 'nos lavamos', vos: 'os laváis', ellos: 'se lavan' }, ruForms: { yo: 'я моюсь', tu: 'ты моешься', el: 'он моется', nos: 'мы моемся', vos: 'вы моетесь', ellos: 'они моются' }, note: 'Правильный возвратный глагол на -AR.' },
       { inf: 'quedarse', ru: 'оставаться', group: 'reflexive', forms: { yo: 'me quedo', tu: 'te quedas', el: 'se queda', nos: 'nos quedamos', vos: 'os quedáis', ellos: 'se quedan' }, ruForms: { yo: 'я остаюсь', tu: 'ты остаёшься', el: 'он остаётся', nos: 'мы остаёмся', vos: 'вы остаётесь', ellos: 'они остаются' }, note: 'Правильный возвратный глагол на -AR.' },
       { inf: 'irse', ru: 'уходить / уезжать', group: 'reflexive', forms: { yo: 'me voy', tu: 'te vas', el: 'se va', nos: 'nos vamos', vos: 'os vais', ellos: 'se van' }, ruForms: { yo: 'я ухожу', tu: 'ты уходишь', el: 'он уходит', nos: 'мы уходим', vos: 'вы уходите', ellos: 'они уходят' }, note: 'Возвратная форма ir: «¡Me voy!» = «Я пошёл!».' },
+      // --- Living everyday verbs for Spain ---
+      { inf: 'quedar', ru: 'договориться о встрече / оставаться', group: 'regular', forms: { yo: 'quedo', tu: 'quedas', el: 'queda', nos: 'quedamos', vos: 'quedáis', ellos: 'quedan' }, ruForms: { yo: 'я встречаюсь', tu: 'ты встречаешься', el: 'он встречается', nos: 'мы встречаемся', vos: 'вы встречаетесь', ellos: 'они встречаются' }, note: 'Правильный -AR. В Испании: «¿Quedamos mañana?» = «Встретимся завтра?».' },
+      { inf: 'dejar', ru: 'оставлять / бросать / позволять', group: 'regular', forms: { yo: 'dejo', tu: 'dejas', el: 'deja', nos: 'dejamos', vos: 'dejáis', ellos: 'dejan' }, ruForms: { yo: 'я оставляю', tu: 'ты оставляешь', el: 'он оставляет', nos: 'мы оставляем', vos: 'вы оставляете', ellos: 'они оставляют' }, note: 'Правильный -AR. «Déjame ver» = «Дай посмотреть».' },
+      { inf: 'echar', ru: 'бросать / наливать / класть', group: 'regular', forms: { yo: 'echo', tu: 'echas', el: 'echa', nos: 'echamos', vos: 'echáis', ellos: 'echan' }, ruForms: { yo: 'я кладу / наливаю', tu: 'ты кладёшь', el: 'он кладёт', nos: 'мы кладём', vos: 'вы кладёте', ellos: 'они кладут' }, note: 'Правильный -AR. «Echar de menos» = «скучать».' },
+      { inf: 'tardar', ru: 'занимать (время) / опаздывать', group: 'regular', forms: { yo: 'tardo', tu: 'tardas', el: 'tarda', nos: 'tardamos', vos: 'tardáis', ellos: 'tardan' }, ruForms: { yo: 'я трачу (время)', tu: 'ты тратишь', el: 'он тратит / едет', nos: 'мы тратим', vos: 'вы тратите', ellos: 'они тратят' }, note: 'Правильный -AR. «¿Cuánto tarda?» = «Сколько это займёт?».' },
+      { inf: 'faltar', ru: 'не хватать / отсутствовать', group: 'regular', forms: { yo: 'falto', tu: 'faltas', el: 'falta', nos: 'faltamos', vos: 'faltáis', ellos: 'faltan' }, ruForms: { yo: 'я отсутствую', tu: 'ты отсутствуешь', el: 'не хватает', nos: 'мы отсутствуем', vos: 'вы отсутствуете', ellos: 'не хватает' }, note: 'Как gustar: «Falta una copia» = «Не хватает копии».' },
+      { inf: 'parecer', ru: 'казаться', group: 'irregular', forms: { yo: 'parezco', tu: 'pareces', el: 'parece', nos: 'parecemos', vos: 'parecéis', ellos: 'parecen' }, ruForms: { yo: 'я кажусь', tu: 'ты кажешься', el: 'кажется', nos: 'мы кажемся', vos: 'вы кажетесь', ellos: 'кажутся' }, note: 'В форме yo замена c → zc (parezco). «¿Qué te parece?» = «Как тебе?».' },
+      { inf: 'pasar', ru: 'проходить / случаться', group: 'regular', forms: { yo: 'paso', tu: 'pasas', el: 'pasa', nos: 'pasamos', vos: 'pasáis', ellos: 'pasan' }, ruForms: { yo: 'я прохожу', tu: 'ты проходишь', el: 'случается / проходит', nos: 'мы проходим', vos: 'вы проходите', ellos: 'они проходят' }, note: 'Правильный -AR. «¿Qué pasa?» = «Что случилось?».' },
+      { inf: 'llamar', ru: 'звонить / звать', group: 'regular', forms: { yo: 'llamo', tu: 'llamas', el: 'llama', nos: 'llamamos', vos: 'llamáis', ellos: 'llaman' }, ruForms: { yo: 'я звоню', tu: 'ты звонишь', el: 'он звонит', nos: 'мы звоним', vos: 'вы звоните', ellos: 'они звонят' }, note: 'Правильный -AR. «Te llamo luego» = «Позвоню тебе позже».' },
+      { inf: 'cambiar', ru: 'менять / пересаживаться', group: 'regular', forms: { yo: 'cambio', tu: 'cambias', el: 'cambia', nos: 'cambiamos', vos: 'cambiáis', ellos: 'cambian' }, ruForms: { yo: 'я меняю', tu: 'ты меняешь', el: 'он меняет', nos: 'мы меняем', vos: 'вы меняете', ellos: 'они меняют' }, note: 'Правильный -AR.' },
+      { inf: 'funcionar', ru: 'работать (о технике)', group: 'regular', forms: { yo: 'funciono', tu: 'funcionas', el: 'funciona', nos: 'funcionamos', vos: 'funcionáis', ellos: 'funcionan' }, ruForms: { yo: 'я работаю', tu: 'ты работаешь', el: 'работает', nos: 'мы работаем', vos: 'вы работаете', ellos: 'работают' }, note: 'Правильный -AR. «No funciona» = «Не работает».' },
+      { inf: 'olvidar', ru: 'забывать', group: 'regular', forms: { yo: 'olvido', tu: 'olvidas', el: 'olvida', nos: 'olvidamos', vos: 'olvidáis', ellos: 'olvidan' }, ruForms: { yo: 'я забываю', tu: 'ты забываешь', el: 'он забывает', nos: 'мы забываем', vos: 'вы забываете', ellos: 'они забывают' }, note: 'Правильный -AR. «He olvidado» = «Я забыл(а)».' },
+      { inf: 'importar', ru: 'иметь значение / волновать', group: 'regular', forms: { yo: 'importo', tu: 'importas', el: 'importa', nos: 'importamos', vos: 'importáis', ellos: 'importan' }, ruForms: { yo: 'я важен', tu: 'ты важен', el: 'это важно', nos: 'мы важны', vos: 'вы важны', ellos: 'они важны' }, note: '«No importa» = «Не важно / ничего страшного».' },
     ];
 
     // ==================== 7. COLORS & ADJECTIVES ====================
@@ -1821,6 +1843,283 @@
         ['la basura','мусор','Быт и разговор','[ла басу́ра]'],
       ];
       DAILY_SPAIN.forEach(([es,ru,cat,tr,note]) => push(es,ru,cat,tr,note||''));
+      const CONV_AND_SPAIN = [
+        // Разговорный минимум: наречия, связки, реакции (with short Spain examples)
+        ['ya','уже','Связки и реакции','','Ya estoy listo.'],
+        ['todavía','ещё / пока ещё','Связки и реакции','','Todavía no lo sé.'],
+        ['siempre','всегда','Связки и реакции','','Siempre llego a tiempo.'],
+        ['nunca','никогда','Связки и реакции','','Nunca tomo café tarde.'],
+        ['a veces','иногда','Связки и реакции','','A veces trabajo desde casa.'],
+        ['otra vez','снова / ещё раз','Связки и реакции','','¿Puedes repetir otra vez?'],
+        ['por eso','поэтому','Связки и реакции','','Estoy cansado, por eso me voy.'],
+        ['sin embargo','однако / тем не менее','Связки и реакции','','Es caro; sin embargo, es bueno.'],
+        ['también','тоже / также','Связки и реакции','','Yo también vivo en Madrid.'],
+        ['tampoco','тоже нет / ни','Связки и реакции','','Yo tampoco tengo dinero.'],
+        ['aquí / allí','здесь / там','Связки и реакции','','El banco está allí.'],
+        ['algo','что-то / что-нибудь','Связки и реакции','','¿Quieres tomar algo?'],
+        ['alguien','кто-то / кто-нибудь','Связки и реакции','','¿Hay alguien aquí?'],
+        ['nada','ничего','Связки и реакции','','No pasa nada.'],
+        ['nadie','никто','Связки и реакции','','No hay nadie en la oficina.'],
+        ['demasiado','слишком','Связки и реакции','','Es demasiado caro.'],
+        ['bastante','довольно / достаточно','Связки и реакции','','Está bastante cerca.'],
+        ['casi','почти','Связки и реакции','','Ya casi estoy.'],
+        ['además','кроме того','Связки и реакции','','Es bonito y además barato.'],
+        ['así','так / таким образом','Связки и реакции','','Es mejor así.'],
+        ['a lo mejor','может быть / возможно','Связки и реакции','','A lo mejor voy mañana.'],
+        ['por fin','наконец-то','Связки и реакции','','¡Por fin llega el tren!'],
+        ['de repente','вдруг','Связки и реакции','','De repente empezó a llover.'],
+        ['más o menos','более или менее','Связки и реакции','','Entiendo más o menos.'],
+        ['¡qué pena!','как жаль!','Связки и реакции','','¡Qué pena, no puedo ir!'],
+        ['¡qué bien!','как здорово!','Связки и реакции','','¡Qué bien que vienes!'],
+        ['ni idea','понятия не имею','Связки и реакции','','Ni idea, pregunta allí.'],
+        ['da igual','без разницы / всё равно','Связки и реакции','','Me da igual, tú eliges.'],
+        ['por supuesto','конечно / разумеется','Связки и реакции','','Sí, por supuesto.'],
+        ['desde luego','безусловно / конечно','Связки и реакции','','Desde luego, tienes razón.'],
+        ['en realidad','на самом деле','Связки и реакции','','En realidad es muy fácil.'],
+        ['de verdad','правда / серьёзно','Связки и реакции','','¿De verdad? No me lo creo.'],
+        ['bueno','ну / ладно','Связки и реакции','','Bueno, nos vemos luego.'],
+        ['perdona / perdone','прости / простите','Связки и реакции','','Perdone, ¿dónde está el metro?'],
+        // Предлоги и союзы как отдельные карточки
+        ['y / o','и / или','Союзы и предлоги','','Café o té, y agua.'],
+        ['pero','но','Союзы и предлоги','','Quiero ir, pero no tengo tiempo.'],
+        ['porque','потому что','Союзы и предлоги','','Estudio porque vivo aquí.'],
+        ['cuando','когда','Союзы и предлоги','','Te llamo cuando llegue.'],
+        ['aunque','хотя','Союзы и предлоги','','Salgo aunque llueva.'],
+        ['si','если','Союзы и предлоги','','Si quieres, vamos hoy.'],
+        ['mientras','пока / в то время как','Союзы и предлоги','','Leo mientras espero.'],
+        ['antes de / después de','до / после','Союзы и предлоги','','Hablamos después de comer.'],
+        ['con / sin','с / без','Союзы и предлоги','','Un café con leche, sin azúcar.'],
+        ['por / para','по, из-за / для, чтобы','Союзы и предлоги','','Es un regalo para ti.'],
+        ['desde / hasta','с / до','Союзы и предлоги','','Abierto desde las 9 hasta las 20.'],
+        ['entre','между','Союзы и предлоги','','Está entre el banco y el parque.'],
+        ['sobre','о / на','Союзы и предлоги','','Un libro sobre España.'],
+        ['hacia','в сторону / к','Союзы и предлоги','','Voy hacia el centro.'],
+        ['según','согласно / смотря как','Союзы и предлоги','','Según el horario, sale a las cinco.'],
+        // Быт и город в Испании (отдельными карточками с примерами)
+        ['el ayuntamiento','мэрия','Быт и город (Испания)','','El empadronamiento se hace en el ayuntamiento.'],
+        ['la cola','очередь','Быт и город (Испания)','','Hay mucha cola hoy.'],
+        ['la propina','чаевые','Быт и город (Испания)','','En España la propina es opcional.'],
+        ['la comisaría','полицейский участок','Быт и город (Испания)','','Tengo cita en la comisaría.'],
+        ['el barrio','район','Быт и город (Испания)','','Es un barrio muy tranquilo.'],
+        ['el portal','подъезд','Быт и город (Испания)','','Te espero en el portal.'],
+        ['el ascensor','лифт','Быт и город (Испания)','','El ascensor no funciona.'],
+        ['el buzón','почтовый ящик','Быт и город (Испания)','','Mira el buzón, hay una carta.'],
+        ['la escalera','лестница','Быт и город (Испания)','','Subo por la escalera.'],
+        ['la panadería','пекарня / булочная','Быт и город (Испания)','','Compro pan en la panadería.'],
+        ['la carnicería','мясная лавка','Быт и город (Испания)','','El pollo es de la carnicería.'],
+        ['la frutería','овощная / фруктовая лавка','Быт и город (Испания)','','Compro tomates en la frutería.'],
+        ['la peluquería','парикмахерская','Быт и город (Испания)','','Tengo cita en la peluquería.'],
+        ['el mercado','рынок','Быт и город (Испания)','','Los sábados voy al mercado.'],
+        ['la multa','штраф','Быт и город (Испания)','','Cuidado con la multa de aparcamiento.'],
+        ['el descuento','скидка','Быт и город (Испания)','','¿Tiene descuento para estudiantes?'],
+        ['las rebajas','распродажа','Быт и город (Испания)','','En enero empiezan las rebajas.'],
+        ['la talla','размер (одежды)','Быт и город (Испания)','','¿Tiene una talla más grande?'],
+        ['el recibo','счёт / квитанция','Быт и город (Испания)','','Guarda el recibo del alquiler.'],
+        ['la cita','запись / встреча','Быт и город (Испания)','','Tengo cita previa a las diez.'],
+        ['el alquiler','аренда','Быт и город (Испания)','','El alquiler es de 800 euros.'],
+        ['la fianza','залог (депозит)','Быт и город (Испания)','','Piden un mes de fianza.'],
+        ['la nómina','зарплата','Быт и город (Испания)','','Necesito la última nómina.'],
+        ['el horario','расписание / график','Быт и город (Испания)','','¿Cuál es el horario de la tienda?'],
+        ['la factura','счёт-фактура','Быт и город (Испания)','','Necesito una factura con mi NIE.'],
+      ];
+      CONV_AND_SPAIN.forEach(([es,ru,cat,tr,note]) => push(es,ru,cat,tr,note||''));
+      const LIFE_SPAIN_PACK = [
+        // Цены и деньги (18)
+        ['el euro','евро','Цены и деньги','','Cuesta diez euros.'],
+        ['el céntimo','цент','Цены и деньги','','Son noventa céntimos.'],
+        ['el porcentaje','процент','Цены и деньги','','Hay un veinte por ciento de descuento.'],
+        ['la cuenta','счёт (в кафе / банке)','Цены и деньги','','La cuenta, por favor.'],
+        ['el precio','цена','Цены и деньги','','¿Cuál es el precio?'],
+        ['el cambio','сдача / обмен','Цены и деньги','','Aquí tiene el cambio.'],
+        ['gratis','бесплатно','Цены и деньги','','El envío es gratis.'],
+        ['el IVA','НДС','Цены и деньги','','Con el IVA incluido.'],
+        ['el efectivo','наличные','Цены и деньги','','Pago en efectivo.'],
+        ['la tarjeta','банковская карта','Цены и деньги','','¿Aceptan tarjeta?'],
+        ['el cajero','банкомат','Цены и деньги','','Hay un cajero en la esquina.'],
+        ['la rebaja','скидка / уценка','Цены и деньги','','Está de rebaja.'],
+        ['la deuda','долг','Цены и деньги','','No tengo deudas.'],
+        ['el sueldo','зарплата / оклад','Цены и деньги','','El sueldo es mensual.'],
+        ['pagar a plazos','платить в рассрочку','Цены и деньги','','Se puede pagar a plazos.'],
+        ['ahorrar','копить / экономить','Цены и деньги','','Quiero ahorrar dinero.'],
+        ['gastar','тратить','Цены и деньги','','Gasto menos este mes.'],
+        ['económico','выгодный / недорогой','Цены и деньги','','Es un menú muy económico.'],
+        // Время и частота (22)
+        ['cada día','каждый день','Время и частота','','Estudio cada día.'],
+        ['todos los días','каждый день (все дни)','Время и частота','','Voy al parque todos los días.'],
+        ['una vez a la semana','раз в неделю','Время и частота','','Voy al gimnasio una vez a la semana.'],
+        ['dos veces al mes','два раза в месяц','Время и частота','','Limpio a fondo dos veces al mes.'],
+        ['a menudo','часто','Время и частота','','Ceno fuera a menudo.'],
+        ['rara vez','редко','Время и частота','','Rara vez tomo azúcar.'],
+        ['ayer','вчера','Время и частота','','Ayer llovió mucho.'],
+        ['hoy','сегодня','Время и частота','','Hoy tengo tiempo.'],
+        ['mañana','завтра','Время и частота','','Nos vemos mañana.'],
+        ['pasado mañana','послезавтра','Время и частота','','Llego pasado mañana.'],
+        ['anteayer','позавчера','Время и частота','','Volví anteayer.'],
+        ['por la mañana','утром','Время и частота','','Trabajo por la mañana.'],
+        ['por la tarde','днём / вечером','Время и частота','','Salgo por la tarde.'],
+        ['por la noche','ночью / поздним вечером','Время и частота','','Leo por la noche.'],
+        ['el fin de semana','выходные','Время и частота','','¿Qué haces el fin de semana?'],
+        ['esta semana','на этой неделе','Время и частота','','Tengo cita esta semana.'],
+        ['la semana que viene','на следующей неделе','Время и частота','','Empiezo la semana que viene.'],
+        ['el mes pasado','в прошлом месяце','Время и частота','','Estuve allí el mes pasado.'],
+        ['hace un año','год назад','Время и частота','','Llegué hace un año.'],
+        ['dentro de una hora','через час','Время и частота','','Salimos dentro de una hora.'],
+        ['de vez en cuando','время от времени','Время и частота','','Voy al cine de vez en cuando.'],
+        ['enseguida','сейчас же / сразу','Время и частота','','Vuelvo enseguida.'],
+        // Еда в ресторане и магазине (26)
+        ['el entrante','закуска','Ресторан и магазин','','De entrante quiero ensalada.'],
+        ['el primer plato','первое блюдо','Ресторан и магазин','','¿Qué hay de primer plato?'],
+        ['el segundo plato','второе блюдо','Ресторан и магазин','','De segundo, pollo.'],
+        ['el postre','десерт','Ресторан и магазин','','¿Queréis postre?'],
+        ['la ración','порция (на стол)','Ресторан и магазин','','Una ración de patatas bravas.'],
+        ['la tapa','тапа (закуска к напитку)','Ресторан и магазин','','Vamos de tapas.'],
+        ['la caña','бокал пива (маленький)','Ресторан и магазин','','Ponme una caña, por favor.'],
+        ['el café solo','эспрессо','Ресторан и магазин','','Un café solo, por favor.'],
+        ['el cortado','кофе с каплей молока','Ресторан и магазин','','Un cortado caliente.'],
+        ['el agua del grifo','вода из-под крана','Ресторан и магазин','','¿Me trae agua del grifo?'],
+        ['la servilleta','салфетка','Ресторан и магазин','','¿Tiene una servilleta?'],
+        ['el tenedor','вилка','Ресторан и магазин','','Falta un tenedor.'],
+        ['el cuchillo','нож','Ресторан и магазин','','Este cuchillo no corta.'],
+        ['la cuchara','ложка','Ресторан и магазин','','Una cuchara para la sopa.'],
+        ['el vaso','стакан','Ресторан и магазин','','Un vaso de agua.'],
+        ['el plato','тарелка / блюдо','Ресторан и магазин','','El plato está muy caliente.'],
+        ['la copa','бокал','Ресторан и магазин','','Una copa de vino tinto.'],
+        ['el aceite','масло (раст./оливк.)','Ресторан и магазин','','Aceite de oliva virgen.'],
+        ['la sal','соль','Ресторан и магазин','','Pásame la sal, por favor.'],
+        ['el azúcar','сахар','Ресторан и магазин','','Sin azúcar, gracias.'],
+        ['la pimienta','перец','Ресторан и магазин','','Un poco de pimienta.'],
+        ['el ajo','чеснок','Ресторан и магазин','','Tiene mucho ajo.'],
+        ['la cebolla','лук','Ресторан и магазин','','Sin cebolla, por favor.'],
+        ['el tomate','помидор','Ресторан и магазин','','Tomates frescos del mercado.'],
+        ['el huevo','яйцо','Ресторан и магазин','','Tortilla de huevo y patata.'],
+        ['el atún','тунец','Ресторан и магазин','','Ensalada de atún.'],
+        // Здоровье и самочувствие (20)
+        ['la pastilla','таблетка','Здоровье','','Toma una pastilla cada 8 horas.'],
+        ['el dolor','боль','Здоровье','','Tengo dolor de espalda.'],
+        ['la fiebre','температура / жар','Здоровье','','Tiene fiebre alta.'],
+        ['la tos','кашель','Здоровье','','Llevo dos días con tos.'],
+        ['el resfriado','простуда','Здоровье','','Es solo un resfriado.'],
+        ['la gripe','грипп','Здоровье','','Estoy en casa con gripe.'],
+        ['la alergia','аллергия','Здоровье','','Tengo alergia al polen.'],
+        ['el mareo','головокружение','Здоровье','','Siento un poco de mareo.'],
+        ['la herida','рана / царапина','Здоровье','','Limpia bien la herida.'],
+        ['la sangre','кровь','Здоровье','','Me hago un análisis de sangre.'],
+        ['el estómago','желудок','Здоровье','','Me duele el estómago.'],
+        ['la garganta','горло','Здоровье','','Me duele la garganta.'],
+        ['la rodilla','колено','Здоровье','','Me duele la rodilla izquierda.'],
+        ['el hombro','плечо','Здоровье','','Me duele el hombro derecho.'],
+        ['el tobillo','лодыжка','Здоровье','','Me torcí el tobillo.'],
+        ['la piel','кожа','Здоровье','','Tengo la piel seca.'],
+        ['el médico de cabecera','семейный врач','Здоровье','','Pido cita con el médico de cabecera.'],
+        ['la farmacia de guardia','дежурная аптека','Здоровье','','Está abierta la farmacia de guardia.'],
+        ['el seguro médico','медстраховка','Здоровье','','Tengo seguro médico privado.'],
+        ['urgencias','неотложная помощь','Здоровье','','Voy a urgencias.'],
+        // Одежда и размеры (16)
+        ['el probador','примерочная','Одежда и размеры','','¿Dónde está el probador?'],
+        ['el vaquero','джинсы','Одежда и размеры','','Busco un vaquero azul.'],
+        ['la sudadera','худи / толстовка','Одежда и размеры','','Llevo una sudadera cómoda.'],
+        ['el jersey','свитер','Одежда и размеры','','Un jersey de lana.'],
+        ['las zapatillas','кроссовки','Одежда и размеры','','Unas zapatillas blancas.'],
+        ['las botas','сапоги / ботинки','Одежда и размеры','','Botas para la lluvia.'],
+        ['el cinturón','ремень','Одежда и размеры','','Necesito un cinturón negro.'],
+        ['el bolsillo','карман','Одежда и размеры','','La llave está en el bolsillo.'],
+        ['el botón','пуговица','Одежда и размеры','','Se cayó un botón.'],
+        ['el algodón','хлопок','Одежда и размеры','','Es cien por cien algodón.'],
+        ['la lana','шерсть','Одежда и размеры','','Caliente, de lana.'],
+        ['ajustado','в обтяжку / тесный','Одежда и размеры','','Me queda un poco ajustado.'],
+        ['holgado','свободный / просторный','Одежда и размеры','','Prefiero algo más holgado.'],
+        ['me queda bien','мне хорошо (сидит)','Одежда и размеры','','Esta camisa me queda bien.'],
+        ['me queda grande','мне велико','Одежда и размеры','','Este abrigo me queda grande.'],
+        ['me queda pequeño','мне мало','Одежда и размеры','','Este zapato me queda pequeño.'],
+        // Погода и климат (16)
+        ['hace calor','жарко','Погода и климат','','Hoy hace mucho calor.'],
+        ['hace frío','холодно','Погода и климат','','En enero hace frío.'],
+        ['hace sol','солнечно','Погода и климат','','Hace sol todo el día.'],
+        ['hace viento','ветрено','Погода и климат','','Hace viento en Zaragoza.'],
+        ['está nublado','облачно / пасмурно','Погода и климат','','Está muy nublado hoy.'],
+        ['llueve','идёт дождь','Погода и климат','','Coge el paraguas, llueve.'],
+        ['nieva','идёт снег','Погода и климат','','Nieva en la montaña.'],
+        ['la tormenta','гроза / буря','Погода и климат','','Viene una tormenta.'],
+        ['la niebla','туман','Погода и климат','','Hay mucha niebla esta mañana.'],
+        ['el paraguas','зонт','Погода и климат','','He olvidado el paraguas.'],
+        ['la sombra','тень','Погода и климат','','Vamos a la sombra.'],
+        ['la humedad','влажность','Погода и климат','','En Valencia hay mucha humedad.'],
+        ['la temperatura','температура','Погода и климат','','La temperatura es de 22 grados.'],
+        ['el verano','лето','Погода и климат','','En verano voy a la playa.'],
+        ['el invierno','зима','Погода и климат','','El invierno es corto aquí.'],
+        ['la primavera / el otoño','весна / осень','Погода и климат','','La primavera es ideal para viajar.'],
+        // Транспорт и указатели (16)
+        ['la salida','выход','Транспорт и указатели','','Salida al centro.'],
+        ['la entrada','вход','Транспорт и указатели','','Entrada prohibida.'],
+        ['el andén','перрон / платформа','Транспорт и указатели','','Andén número cuatro.'],
+        ['la vía','путь (ж/д)','Транспорт и указатели','','El tren entra por la vía dos.'],
+        ['el retraso','задержка','Транспорт и указатели','','Diez minutos de retraso.'],
+        ['la cancelación','отмена','Транспорт и указатели','','Aviso de cancelación.'],
+        ['el paso de cebra','пешеходный переход','Транспорт и указатели','','Cruza por el paso de cebra.'],
+        ['la rotonda','кольцевая развязка','Транспорт и указатели','','En la rotonda, a la derecha.'],
+        ['el aparcamiento','парковка','Транспорт и указатели','','¿Hay aparcamiento cerca?'],
+        ['el carril bici','велодорожка','Транспорт и указатели','','Voy por el carril bici.'],
+        ['el mapa','карта','Транспорт и указатели','','Mira el mapa del metro.'],
+        ['la dirección','адрес / направление','Транспорт и указатели','','¿Cuál es tu dirección?'],
+        ['el transbordo','пересадка','Транспорт и указатели','','Transbordo en Sol.'],
+        ['la ventanilla','окошко (касса)','Транспорт и указатели','','Pregunta en la ventanilla.'],
+        ['el asiento','место / сиденье','Транспорт и указатели','','Este asiento está libre.'],
+        ['el abono transporte','проездной','Транспорт и указатели','','Recargo el abono transporte.'],
+        // Работа и офис (16)
+        ['el escritorio','рабочий стол','Работа и офис','','Mi escritorio está junto a la ventana.'],
+        ['la reunión','встреча / митинг','Работа и офис','','Tengo reunión a las once.'],
+        ['el proyecto','проект','Работа и офис','','Trabajamos en un proyecto nuevo.'],
+        ['el plazo','дедлайн / срок','Работа и офис','','El plazo es el viernes.'],
+        ['el correo','почта / письмо','Работа и офис','','Te envío un correo ahora.'],
+        ['el archivo adjunto','вложение (файл)','Работа и офис','','Revisa el archivo adjunto.'],
+        ['el enlace','ссылка','Работа и офис','','Aquí tienes el enlace.'],
+        ['la videollamada','видеозвонок','Работа и офис','','Hacemos una videollamada.'],
+        ['el turno','смена','Работа и офис','','Trabajo en el turno de mañana.'],
+        ['el descanso','перерыв','Работа и офис','','Un descanso de diez minutos.'],
+        ['el compañero','коллега','Работа и офис','','Mi compañero me ayuda.'],
+        ['el currículum','резюме (CV)','Работа и офис','','Envío mi currículum actualizado.'],
+        ['la experiencia','опыт','Работа и офис','','Tengo experiencia en ventas.'],
+        ['el permiso','разрешение / отгул','Работа и офис','','Pido un permiso de un día.'],
+        ['la baja médica','больничный лист','Работа и офис','','Está de baja médica.'],
+        ['el teletrabajo','удалёнка','Работа и офис','','Hago teletrabajo dos días.'],
+        // Телефон и интернет (16)
+        ['el wifi','вай-фай','Телефон и интернет','','¿Cuál es la clave del wifi?'],
+        ['la contraseña','пароль','Телефон и интернет','','He olvidado la contraseña.'],
+        ['el cargador','зарядка','Телефон и интернет','','¿Tienes un cargador?'],
+        ['la batería','батарея / заряд','Телефон и интернет','','Me queda poca batería.'],
+        ['la pantalla','экран','Телефон и интернет','','La pantalla está rota.'],
+        ['el altavoz','динамик','Телефон и интернет','','Pon el altavoz, por favor.'],
+        ['los auriculares','наушники','Телефон и интернет','','No encuentro mis auriculares.'],
+        ['la aplicación','приложение','Телефон и интернет','','Descarga esta aplicación.'],
+        ['el mensaje','сообщение','Телефон и интернет','','Mándame un mensaje por WhatsApp.'],
+        ['la llamada','звонок','Телефон и интернет','','Tengo una llamada perdida.'],
+        ['la cobertura','связь / сигнал','Телефон и интернет','','Aquí no hay cobertura.'],
+        ['los datos móviles','мобильный интернет','Телефон и интернет','','Me quedo sin datos móviles.'],
+        ['el código PIN','PIN-код','Телефон и интернет','','Introduce tu código PIN.'],
+        ['la descarga','загрузка / скачивание','Телефон и интернет','','La descarga ha terminado.'],
+        ['el error','ошибка','Телефон и интернет','','Sale un error en la app.'],
+        ['reiniciar','перезагрузить','Телефон и интернет','','Prueba a reiniciar el móvil.'],
+        // Эмоции и характер (18)
+        ['emocionado','взволнованный / в предвкушении','Эмоции и характер','','Estoy muy emocionado por el viaje.'],
+        ['orgulloso','гордый','Эмоции и характер','','Estoy orgulloso de ti.'],
+        ['aliviado','испытывающий облегчение','Эмоции и характер','','Qué alivio, ya está todo hecho.'],
+        ['sorprendido','удивлённый','Эмоции и характер','','Estoy sorprendido con la noticia.'],
+        ['preocupado','взволнованный / обеспокоенный','Эмоции и характер','','No estés preocupado.'],
+        ['estresado','в стрессе','Эмоции и характер','','Hoy estoy muy estresado.'],
+        ['aburrido','скучающий / скучный','Эмоции и характер','','Esta película es aburrida.'],
+        ['enfadado','злой / обиженный','Эмоции и характер','','No está enfadado contigo.'],
+        ['asustado','испуганный','Эмоции и характер','','El niño está asustado.'],
+        ['avergonzado','смущённый','Эмоции и характер','','Se siente un poco avergonzado.'],
+        ['amable','добрый / любезный','Эмоции и характер','','La gente aquí es muy amable.'],
+        ['educado','вежливый / воспитанный','Эмоции и характер','','Es un chico muy educado.'],
+        ['paciente','терпеливый','Эмоции и характер','','Hay que ser paciente con los trámites.'],
+        ['impaciente','нетерпеливый','Эмоции и характер','','Estoy un poco impaciente.'],
+        ['sincero','искренний','Эмоции и характер','','Gracias por ser sincero.'],
+        ['divertido','весёлый / забавный','Эмоции и характер','','Fue una tarde muy divertida.'],
+        ['tímido','стеснительный','Эмоции и характер','','Es algo tímido al principio.'],
+        ['responsable','ответственный','Эмоции и характер','','Es una persona muy responsable.'],
+      ];
+      LIFE_SPAIN_PACK.forEach(([es,ru,cat,tr,note]) => push(es,ru,cat,tr,note||''));
       return items;
     }
     Object.assign(GLOSSARY, {"abono": "проездной", "acondicionado": "кондиционированный", "actualizado": "обновлённый / свежий", "adónde": "куда", "ahora": "сейчас", "aire": "воздух", "algo": "что-нибудь", "alquiler": "аренда", "alérgico": "аллергик (с аллергией)", "ambulancia": "скорая помощь", "amigos": "друзья", "andén": "перрон / платформа", "antes": "до / перед", "apartamento": "квартира", "aquí": "здесь", "automático": "автоматический", "autónomo": "самозанятый / ИП", "avería": "поломка / авария", "año": "год", "baja": "больничный (de baja)", "bajado": "вышел (me he bajado)", "bancaria": "банковский(ая)", "barcelona": "Барселона", "barra": "батон / багет", "bebido": "выпил(а) (причастие)", "bebieron": "выпили", "bebimos": "выпили (мы)", "bebiste": "выпил(а) (ты)", "bebió": "выпил(а) (он/она)", "bebí": "выпил(а) (я)", "billete": "билет", "bloqueado": "заблокировали", "bolsa": "пакет / сумка", "bruto": "брутто (до налогов)", "buena": "хорошая / вкусная", "cabecera": "семейный (médico de cabecera)", "cada": "каждый", "cajero": "банкомат", "caldera": "котёл / колонка", "calefacción": "отопление", "cambiar": "изменить / перенести", "cambio": "сдача / обмен", "canción": "песня", "cansada": "уставшая", "cansado": "уставший", "cansados": "уставшие", "casero": "хозяин жилья", "cebolla": "лук", "centro": "центр", "cercana": "ближайшая", "cercanías": "пригородный поезд", "certificado": "справка / сертификат", "cierra": "закрывается", "cita": "запись / приём", "cojo": "беру / сажусь на", "comida": "еда", "comisión": "комиссия", "como": "как / в качестве", "compra": "покупает", "compran": "покупают", "compras": "покупаешь", "compro": "покупаю", "comunidad": "обслуживание дома", "confirmar": "подтвердить", "contacto": "контакт (оплата)", "contenta": "довольная", "contento": "довольный", "contentos": "довольные", "contrato": "договор / контракт", "cuenta": "счёт", "cuesta": "стоит", "curado": "выдержанный (сыр)", "cuál": "какой / который", "cuándo": "когда", "cuántas": "сколько (ж.р.)", "cuánto": "сколько", "cuántos": "сколько (м.р.)", "cómo": "как", "deliciosa": "очень вкусная", "delicioso": "очень вкусный", "deme": "дайте мне (вежл.)", "descansar": "отдыхать", "descargar": "скачать", "desde": "с (времени/места)", "despacio": "медленно", "devolver": "вернуть", "disponible": "доступно / свободно", "documentos": "документы", "dolor": "боль", "domiciliar": "привязать автооплату", "doscientos": "двести", "duele": "болит", "duelen": "болят", "días": "дни / утро", "dónde": "где", "edificio": "здание / дом", "efectivo": "наличные", "empadronamiento": "прописка (регистрация)", "empadronar": "прописаться", "empieza": "начинается", "enfermedad": "болезнь", "entiendo": "понимаю", "entrevista": "собеседование", "enviar": "отправить", "envío": "отправляю", "equipada": "оборудованная", "equivocada": "неправильная / не та", "españa": "Испания", "esto": "это", "euros": "евро", "factura": "счёт-фактура", "favor": "пожалуйста (por favor)", "felices": "счастливые", "feliz": "счастливый(ая)", "fianza": "залог / депозит", "fiebre": "температура / жар", "firmar": "подписать", "formulario": "бланк / анкета", "fotocopia": "фотокопия", "frutas": "фрукты", "funciona": "работает (о технике)", "garganta": "горло", "gastos": "расходы / коммуналка", "gato": "кот", "gestoría": "гестория (контора по бумагам)", "gramos": "граммы", "guardia": "дежурная (аптека)", "gusto": "удовольствие / приятно", "hambre": "голод (tener hambre)", "hora": "час / время", "horario": "расписание / график", "horas": "часы", "iban": "IBAN (номер счёта)", "ida": "туда (билет)", "importante": "важный / важно", "incluidos": "включены", "ingresar": "внести (на счёт)", "inquilino": "арендатор / жилец", "interesantes": "интересные", "jamón": "хамон", "jarabe": "сироп", "jefe": "начальник / руководитель", "jornada": "рабочий день / смена", "justificante": "квитанция / подтверждение", "kilo": "килограмм", "laboral": "трудовой / рабочий", "levanto": "встаю", "libre": "свободный", "libros": "книги", "lista": "готова / умная", "listo": "готов / умный", "listos": "готовы / умные", "llamar": "позвонить / позвать", "llega": "прибывает", "llevo": "несу / уже (время)", "lo": "это / его / тем (lo antes posible)", "luz": "свет / электричество", "madrid": "Мадрид", "mantenimiento": "обслуживание", "mascotas": "домашние животные", "medicamento": "лекарство", "medio": "половина (полкило)", "mensual": "ежемесячный", "menú": "меню / бизнес-ланч", "mes": "месяц", "meses": "месяцы / месяцев", "mismo": "прямо / сам (ahora mismo)", "música": "музыка", "neto": "нетто (на руки)", "nie": "NIE (номер иностранца)", "nómina": "зарплатный лист / зарплата", "número": "номер", "o": "или", "ocupada": "занята", "ocupado": "занят", "ocupados": "заняты", "oportunidad": "возможность", "otra": "другая", "otro": "другой", "oídos": "уши", "paga": "платит", "pagado": "оплатил(а)", "pago": "оплата / платёж", "papel": "бумага / документ", "parada": "остановка", "pasa": "проходит / приезжает", "penicilina": "пенициллин", "perdone": "извините (вежл.)", "perdón": "простите", "permiten": "разрешены", "período": "период / срок", "pide": "просит", "poco": "немного", "pone": "кладет / делает (в кафе)", "portero": "консьерж", "posible": "возможно", "precio": "цена", "previa": "предварительная", "primera": "первая", "privado": "частный", "probar": "примерить / попробовать", "prueba": "испытательный / проба", "próximo": "следующий", "quería": "хотел(а) бы (вежл.)", "quién": "кто", "qué": "что / какой", "receta": "рецепт", "recibo": "счёт / квитанция", "recibos": "счета / квитанции", "recoger": "забрать", "recomienda": "рекомендует", "rellenado": "заполнил(а)", "remoto": "удалённо", "resguardo": "квитанция о приёме", "retraso": "задержка", "reunión": "встреча / совещание", "revisar": "проверить", "sacar": "снять (деньги)", "salario": "зарплата", "sale": "отправляется / выходит", "salida": "выход", "salud": "здоровье (centro de salud)", "sanitaria": "медицинская (карта)", "sencillo": "в одну сторону / простой", "serrano": "серрано (вид хамона)", "sevilla": "Севилья", "sigue": "всё ещё / продолжает", "solicitar": "запросить / оформить", "solicitud": "заявление / заявка", "solo": "только", "tarde": "поздно / вечер", "tasa": "госпошлина", "teléfono": "телефон", "temprano": "рано", "tercero": "третий (4-й наш этаж)", "tiempo": "время", "todos": "все / каждый (todos los días)", "tomates": "помидоры", "tos": "кашель", "totalmente": "полностью", "trabaja": "работает", "trabajado": "поработал(а)", "tramitar": "оформить (документ)", "tranquila": "спокойная", "transferencia": "банковский перевод", "trasbordo": "пересадка", "tristes": "грустные", "trámite": "процедура / оформление", "trámites": "бумаги / процедуры", "urgencias": "неотложка / скорая", "vacaciones": "отпуск", "valencia": "Валенсия", "valida": "валидируется / прикладывается", "verduras": "овощи", "visitar": "посмотреть / посетить", "vuelo": "рейс / полёт", "vuelta": "обратно (ida y vuelta)", "ya": "уже", "zaragoza": "Сарагоса"});
@@ -2000,6 +2299,18 @@
       lavarse: { es: 'las manos', ru: 'руки' },
       quedarse: { es: 'en casa', ru: 'дома' },
       irse: { es: 'ahora', ru: 'сейчас' },
+      quedar: { es: 'en el centro', ru: 'в центре' },
+      dejar: { es: 'la llave aquí', ru: 'ключ здесь' },
+      echar: { es: 'una mano', ru: 'помощь (помогаю)' },
+      tardar: { es: 'diez minutos', ru: 'десять минут' },
+      faltar: { es: 'una copia', ru: 'одна копия' },
+      parecer: { es: 'una buena idea', ru: 'хорошей идеей' },
+      pasar: { es: 'por aquí', ru: 'здесь' },
+      llamar: { es: 'por teléfono', ru: 'по телефону' },
+      cambiar: { es: 'la cita', ru: 'запись' },
+      funcionar: { es: 'muy bien', ru: 'очень хорошо' },
+      olvidar: { es: 'el nombre', ru: 'имя' },
+      importar: { es: 'mucho', ru: 'сильно' },
     };
 
     function getAdjFormsForWord(base) {
@@ -2784,7 +3095,7 @@
       document.getElementById('dictCountLabel').textContent = `Найдено: ${list.length}`;
       const el = document.getElementById('dictList'); el.innerHTML = '';
       if (!list.length) { el.innerHTML = `<div class="col-span-full text-center py-10 text-muted text-sm bg-white rounded-2xl border border-sandDark">Ничего не найдено.</div>`; return; }
-      list.slice(0, 600).forEach(w => {
+      list.slice(0, 1000).forEach(w => {
         const isFav = favSet.has(w.id);
         const canPractice = (w.cat === 'Глаголы' || w.cat === 'Прилагательные' || w.cat === 'Цвета' || (w.cat && w.cat.startsWith('Переезд:')));
         const card = document.createElement('div');
@@ -2811,6 +3122,9 @@
       const f = document.getElementById('fcFilterSelect').value;
       const favSet = new Set(state.favWords);
       let list = getAllDictWords();
+      state.srs = state.srs || {};
+      const nowTs = Date.now();
+      if (f === 'due') list = list.filter(w => { const r = state.srs[w.id]; return !r || (r.nextDue || 0) <= nowTs; });
       if (f === 'fav') list = list.filter(w => favSet.has(w.id));
       if (f === 'verbs') list = list.filter(w => w.cat === 'Глаголы');
       if (f === 'adj') list = list.filter(w => w.cat === 'Прилагательные' || w.cat === 'Цвета');
@@ -2819,9 +3133,27 @@
       document.getElementById('flashcardsPanel').classList.remove('hidden');
       renderFlashcard();
     }
+    function rateFlashcardSrs(quality) {
+      const w = fcState.list[fcState.idx]; if (!w) return;
+      state.srs = state.srs || {};
+      const prev = state.srs[w.id] || { interval: 0, reps: 0 };
+      let interval = 1, reps = 0;
+      if (quality === 'again') { interval = 1; reps = 0; }
+      else if (quality === 'hard') { interval = Math.max(2, Math.round((prev.interval || 1) * 1.3)); reps = prev.reps; }
+      else { reps = (prev.reps || 0) + 1; interval = reps === 1 ? 3 : reps === 2 ? 7 : Math.round((prev.interval || 7) * 2.2); }
+      state.srs[w.id] = { interval, reps, nextDue: Date.now() + interval * 86400000 };
+      saveState();
+      showToast(`«${w.es}» — повтор через ${interval} дн.`);
+      fcState.flipped = false;
+      fcState.idx = (fcState.idx + 1) % fcState.list.length;
+      renderFlashcard();
+    }
     function renderFlashcard() {
       const w = fcState.list[fcState.idx]; if (!w) return;
       document.getElementById('fcCounter').textContent = `${fcState.idx + 1} / ${fcState.list.length}`;
+      const srsRec = (state.srs || {})[w.id];
+      const infoEl = document.getElementById('fcSrsInfo');
+      if (infoEl) infoEl.textContent = srsRec ? `Интервал: ${srsRec.interval} дн.` : 'Новое слово';
       document.getElementById('fcCategory').textContent = w.cat;
       document.getElementById('fcFront').textContent = w.es;
       document.getElementById('fcTranscr').textContent = w.trans || '';
@@ -3038,6 +3370,9 @@
       document.getElementById('flashcardInner').addEventListener('click', () => { fcState.flipped = !fcState.flipped; renderFlashcard(); });
       document.getElementById('fcFlipBtn').addEventListener('click', () => { fcState.flipped = !fcState.flipped; renderFlashcard(); });
       document.getElementById('fcNextBtn').addEventListener('click', () => { fcState.flipped = false; fcState.idx = (fcState.idx + 1) % fcState.list.length; renderFlashcard(); });
+      document.getElementById('fcSrsAgain').addEventListener('click', () => rateFlashcardSrs('again'));
+      document.getElementById('fcSrsHard').addEventListener('click', () => rateFlashcardSrs('hard'));
+      document.getElementById('fcSrsGood').addEventListener('click', () => rateFlashcardSrs('good'));
       document.getElementById('fcSpeakBtn').addEventListener('click', () => { const w = fcState.list[fcState.idx]; if (w) speakText(w.es, 0.9); });
 
       document.getElementById('howToPlayBtn').addEventListener('click', () => document.getElementById('howToPlayModal').classList.remove('hidden'));
