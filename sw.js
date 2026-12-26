@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vamos-es-v4';
+const CACHE_NAME = 'vamos-es-v5';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
